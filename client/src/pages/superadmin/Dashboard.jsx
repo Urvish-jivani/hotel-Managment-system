@@ -8,6 +8,7 @@ import {
   TrendingUp, 
   BedDouble, 
   Users, 
+  UserCheck,
   DollarSign, 
   ShieldAlert, 
   ShieldCheck,
@@ -130,35 +131,49 @@ export default function SuperAdminDashboard() {
         </div>
       )}
 
-      {/* Global KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* Global Dynamic KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <StatsCard
           title="Total Properties"
           value={stats?.totalHotels ?? hotels.length ?? 0}
-          subtitle="Operating luxury hotels"
+          subtitle="Operating hotels"
           icon={Building}
           color="purple"
         />
         <StatsCard
+          title="Valued Customers"
+          value={stats?.totalCustomers ?? 0}
+          subtitle="Registered guests"
+          icon={UserCheck}
+          color="blue"
+        />
+        <StatsCard
+          title="Active Staff"
+          value={stats?.totalStaff ?? 0}
+          subtitle="Personnel on payroll"
+          icon={Users}
+          color="indigo"
+        />
+        <StatsCard
           title="Monthly Income"
           value={`₹${(stats?.totalMonthlyIncome ?? 0).toLocaleString()}`}
-          subtitle="Aggregated across all hotels"
+          subtitle="Aggregated income"
           icon={TrendingUp}
           color="green"
         />
         <StatsCard
           title="Gross Revenue"
           value={`₹${(stats?.totalGrossRevenue ?? 0).toLocaleString()}`}
-          subtitle="Lifetime collected revenue"
+          subtitle="Lifetime revenue"
           icon={DollarSign}
           color="amber"
         />
         <StatsCard
           title="Global Occupancy"
           value={`${stats?.occupancyRate ?? 0}%`}
-          subtitle={`${stats?.bookedRooms ?? 0} of ${stats?.totalRooms ?? 0} rooms occupied`}
+          subtitle={`${stats?.bookedRooms ?? 0}/${stats?.totalRooms ?? 0} occupied`}
           icon={BedDouble}
-          color="blue"
+          color="purple"
         />
       </div>
 

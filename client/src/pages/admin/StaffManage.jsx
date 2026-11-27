@@ -13,12 +13,15 @@ import {
   Mail, 
   Phone, 
   Briefcase, 
-  Clock 
+  Clock,
+  Lock,
+  Calendar
 } from 'lucide-react';
 
 export default function StaffManage() {
   const { user } = useAuth();
   const [staffList, setStaffList] = useState([]);
+  const [salaries, setSalaries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState({ text: '', type: '' });
 
@@ -53,15 +56,46 @@ export default function StaffManage() {
 
   const fetchStaff = async () => {
     try {
-      const res = await api.get('/staff');
-      if (res.data.success) {
-        setStaffList(res.data.data);
+      const [staffRes, salRes] = await Promise.all([
+        api.get('/staff'),
+        api.get('/salaries')
+      ]);
+      if (staffRes.data.success) {
+        setStaffList(staffRes.data.data);
+      }
+      if (salRes.data.success) {
+        setSalaries(salRes.data.data || []);
       }
     } catch (err) {
-      console.error('Failed to load staff list:', err);
+      console.error('Failed to load staff list or salaries:', err);
     } finally {
       setLoading(false);
     }
+  };
+
+  // 15-day salary payment eligibility check
+  const getStaffSalaryEligibility = (staffId) => {
+    const staffSalaries = salaries.filter(s => {
+      const sId = typeof s.staffId === 'object' && s.staffId !== null ? s.staffId._id : s.staffId;
+      return (sId === staffId || String(sId) === String(staffId)) && (s.status === 'paid' || !s.status);
+    });
+
+    if (staffSalaries.length === 0) {
+      return { canPay: true, daysRemaining: 0, lastPaidDate: null };
+    }
+
+    staffSalaries.sort((a, b) => new Date(b.paymentDate || b.createdAt).getTime() - new Date(a.paymentDate || a.createdAt).getTime());
+    const latest = staffSalaries[0];
+    const lastPaidDate = new Date(latest.paymentDate || latest.createdAt);
+    const diffMs = Date.now() - lastPaidDate.getTime();
+    const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+    if (diffDays < 15) {
+      const daysRemaining = Math.max(1, Math.ceil(15 - diffDays));
+      return { canPay: false, daysRemaining, lastPaidDate, latestSalary: latest };
+    }
+
+    return { canPay: true, daysRemaining: 0, lastPaidDate, latestSalary: latest };
   };
 
   useEffect(() => {
@@ -138,6 +172,17 @@ export default function StaffManage() {
 
   const handleSalarySubmit = async (e) => {
     e.preventDefault();
+    if (!selectedStaffForSalary) return;
+
+    const eligibility = getStaffSalaryEligibility(selectedStaffForSalary._id);
+    if (!eligibility.canPay) {
+      setMessage({
+        text: `Salary restriction: Cannot disburse salary again within 15 days. Locked for ${eligibility.daysRemaining} more days.`,
+        type: 'error'
+      });
+      return;
+    }
+
     try {
       const res = await api.post('/salaries', {
         ...salaryForm,
@@ -147,6 +192,7 @@ export default function StaffManage() {
       if (res.data.success) {
         setMessage({ text: `Monthly salary recorded for ${selectedStaffForSalary.name}!`, type: 'success' });
         setSalaryModalOpen(false);
+        fetchStaff();
         setTimeout(() => setMessage({ text: '', type: '' }), 4000);
       }
     } catch (err) {
@@ -222,7 +268,9 @@ export default function StaffManage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {staffList.map((staff) => (
+              {staffList.map((staff) => {
+                const eligibility = getStaffSalaryEligibility(staff._id);
+                return (
                 <tr key={staff._id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-4 px-6">
                     <div className="flex items-center space-x-3">
@@ -264,14 +312,30 @@ export default function StaffManage() {
 
                   <td className="py-4 px-6 text-right">
                     <div className="flex items-center justify-end space-x-2">
-                      <button
-                        onClick={() => openSalaryModal(staff)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center gap-1"
-                        title="Record Monthly Salary"
-                      >
-                        <Banknote className="w-3.5 h-3.5" />
-                        <span>Pay Salary</span>
-                      </button>
+                      {eligibility.canPay ? (
+                        <button
+                          onClick={() => openSalaryModal(staff)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center gap-1 shadow-xs"
+                          title="Record Monthly Salary"
+                        >
+                          <Banknote className="w-3.5 h-3.5" />
+                          <span>Pay Salary</span>
+                        </button>
+                      ) : (
+                        <div className="flex flex-col items-end gap-0.5">
+                          <button
+                            disabled
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 cursor-not-allowed flex items-center gap-1 opacity-80"
+                            title={`Salary already paid on ${eligibility.lastPaidDate?.toLocaleDateString()}. 15-day cooldown active (${eligibility.daysRemaining} days remaining).`}
+                          >
+                            <Lock className="w-3.5 h-3.5 text-amber-600" />
+                            <span>Paid (15d Lock)</span>
+                          </button>
+                          <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
+                            Next in {eligibility.daysRemaining}d
+                          </span>
+                        </div>
+                      )}
 
                       <button
                         onClick={() => openEditStaffModal(staff)}
@@ -291,7 +355,8 @@ export default function StaffManage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
             </tbody>
           </table>
         </div>
@@ -446,132 +511,166 @@ export default function StaffManage() {
         onClose={() => setSalaryModalOpen(false)}
         title={selectedStaffForSalary ? `Record Monthly Salary: ${selectedStaffForSalary.name}` : 'Record Monthly Salary'}
       >
-        <form onSubmit={handleSalarySubmit} className="space-y-4">
-          <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900">
-            <p className="font-bold">{selectedStaffForSalary?.name} ({selectedStaffForSalary?.designation})</p>
-            <p className="text-[11px] text-emerald-700">Department: {selectedStaffForSalary?.department}</p>
-          </div>
+        {(() => {
+          const modalEligibility = selectedStaffForSalary ? getStaffSalaryEligibility(selectedStaffForSalary._id) : { canPay: true };
+          return (
+            <form onSubmit={handleSalarySubmit} className="space-y-4">
+              <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900">
+                <p className="font-bold">{selectedStaffForSalary?.name} ({selectedStaffForSalary?.designation})</p>
+                <p className="text-[11px] text-emerald-700">Department: {selectedStaffForSalary?.department}</p>
+              </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Disbursement Month *
-              </label>
-              <select
-                value={salaryForm.month}
-                onChange={(e) => setSalaryForm({ ...salaryForm, month: e.target.value })}
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 bg-white"
-              >
-                {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map(m => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Year
-              </label>
-              <input
-                type="number"
-                value={salaryForm.year}
-                onChange={(e) => setSalaryForm({ ...salaryForm, year: Number(e.target.value) })}
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
-              />
-            </div>
-          </div>
+              {!modalEligibility.canPay && (
+                <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
+                  <Lock className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">15-Day Payout Rule Active (Locked)</p>
+                    <p className="mt-0.5 text-amber-800 leading-relaxed">
+                      Salary for <strong>{selectedStaffForSalary?.name}</strong> was already disbursed on <strong>{modalEligibility.lastPaidDate?.toLocaleDateString()}</strong>.
+                      To prevent double payment, an admin cannot pay salary twice within 15 days.
+                      Next payout unlocks in <strong>{modalEligibility.daysRemaining} day{modalEligibility.daysRemaining > 1 ? 's' : ''}</strong>.
+                    </p>
+                  </div>
+                </div>
+              )}
 
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Base Salary (₹) *
-              </label>
-              <input
-                type="number"
-                required
-                value={salaryForm.baseSalary}
-                onChange={(e) => setSalaryForm({ ...salaryForm, baseSalary: Number(e.target.value) })}
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Bonus / Inc (₹)
-              </label>
-              <input
-                type="number"
-                value={salaryForm.bonus}
-                onChange={(e) => setSalaryForm({ ...salaryForm, bonus: Number(e.target.value) })}
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Deductions (₹)
-              </label>
-              <input
-                type="number"
-                value={salaryForm.deductions}
-                onChange={(e) => setSalaryForm({ ...salaryForm, deductions: Number(e.target.value) })}
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
-              />
-            </div>
-          </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Disbursement Month *
+                  </label>
+                  <select
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.month}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, month: e.target.value })}
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:opacity-70"
+                  >
+                    {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Year
+                  </label>
+                  <input
+                    type="number"
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.year}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, year: Number(e.target.value) })}
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:opacity-70"
+                  />
+                </div>
+              </div>
 
-          {/* Auto calculated net pay */}
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center text-xs">
-            <span className="font-semibold text-slate-600">Net Calculated Payout:</span>
-            <span className="text-base font-bold text-emerald-600">
-              ₹{(Number(salaryForm.baseSalary) + Number(salaryForm.bonus) - Number(salaryForm.deductions)).toLocaleString()}
-            </span>
-          </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Base Salary (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.baseSalary}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, baseSalary: Number(e.target.value) })}
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:opacity-70"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Bonus / Inc (₹)
+                  </label>
+                  <input
+                    type="number"
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.bonus}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, bonus: Number(e.target.value) })}
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:opacity-70"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Deductions (₹)
+                  </label>
+                  <input
+                    type="number"
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.deductions}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, deductions: Number(e.target.value) })}
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:opacity-70"
+                  />
+                </div>
+              </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Disbursement Method
-              </label>
-              <select
-                value={salaryForm.paymentMethod}
-                onChange={(e) => setSalaryForm({ ...salaryForm, paymentMethod: e.target.value })}
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 bg-white"
-              >
-                <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
-                <option value="Direct Deposit">Direct Deposit</option>
-                <option value="Cheque">Corporate Cheque</option>
-                <option value="Cash">Cash Voucher</option>
-              </select>
-            </div>
+              {/* Auto calculated net pay */}
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center text-xs">
+                <span className="font-semibold text-slate-600">Net Calculated Payout:</span>
+                <span className="text-base font-bold text-emerald-600">
+                  ₹{(Number(salaryForm.baseSalary) + Number(salaryForm.bonus) - Number(salaryForm.deductions)).toLocaleString()}
+                </span>
+              </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
-                Payment Remarks
-              </label>
-              <input
-                type="text"
-                value={salaryForm.remarks}
-                onChange={(e) => setSalaryForm({ ...salaryForm, remarks: e.target.value })}
-                placeholder="e.g. Monthly salary disbursed"
-                className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
-              />
-            </div>
-          </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Disbursement Method
+                  </label>
+                  <select
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.paymentMethod}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, paymentMethod: e.target.value })}
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:opacity-70"
+                  >
+                    <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
+                    <option value="Direct Deposit">Direct Deposit</option>
+                    <option value="Cheque">Corporate Cheque</option>
+                    <option value="Cash">Cash Voucher</option>
+                  </select>
+                </div>
 
-          <div className="pt-3 border-t border-slate-100 flex justify-end space-x-2">
-            <button
-              type="button"
-              onClick={() => setSalaryModalOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
-            >
-              Disburse & Issue Slip
-            </button>
-          </div>
-        </form>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                    Payment Remarks
+                  </label>
+                  <input
+                    type="text"
+                    disabled={!modalEligibility.canPay}
+                    value={salaryForm.remarks}
+                    onChange={(e) => setSalaryForm({ ...salaryForm, remarks: e.target.value })}
+                    placeholder="e.g. Monthly salary disbursed"
+                    className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:opacity-70"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setSalaryModalOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!modalEligibility.canPay}
+                  className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 disabled:cursor-not-allowed rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                >
+                  {!modalEligibility.canPay ? (
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Locked (15-Day Rule)</span>
+                    </>
+                  ) : (
+                    <span>Disburse & Issue Slip</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          );
+        })()}
       </Modal>
     </div>
   );

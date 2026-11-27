@@ -18,32 +18,47 @@ import {
   CheckCircle,
   Wifi,
   Coffee,
-  Waves
+  Waves,
+  BedDouble,
+  CalendarCheck
 } from 'lucide-react';
 
 export default function Home() {
   const { user, quickDemoLogin } = useAuth();
   const navigate = useNavigate();
   const [hotels, setHotels] = useState([]);
+  const [platformStats, setPlatformStats] = useState({
+    totalHotels: 0,
+    totalRooms: 0,
+    totalStaff: 0,
+    totalCustomers: 0,
+    totalBookings: 0
+  });
   const [loading, setLoading] = useState(true);
 
   // Search filters
   const [cityFilter, setCityFilter] = useState('');
 
   useEffect(() => {
-    const fetchHotels = async () => {
+    const fetchData = async () => {
       try {
-        const res = await api.get('/hotels');
-        if (res.data.success) {
-          setHotels(res.data.data);
+        const [hotelsRes, statsRes] = await Promise.all([
+          api.get('/hotels'),
+          api.get('/stats/public')
+        ]);
+        if (hotelsRes.data.success) {
+          setHotels(hotelsRes.data.data);
+        }
+        if (statsRes.data?.data) {
+          setPlatformStats(statsRes.data.data);
         }
       } catch (err) {
-        console.error('Failed to load hotels:', err);
+        console.error('Failed to load home page data:', err);
       } finally {
         setLoading(false);
       }
     };
-    fetchHotels();
+    fetchData();
   }, []);
 
   const handleDemoAccess = async (role) => {
@@ -139,6 +154,42 @@ export default function Home() {
                 <div className="mt-2 text-xs font-bold">4. Customer Panel</div>
                 <div className="text-[11px] text-amber-200/80">Book Rooms & Get Bills</div>
               </button>
+            </div>
+          </div>
+
+          {/* Dynamic Live Platform Metrics */}
+          <div className="mt-8 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-xl text-center">
+              <div className="text-2xl font-serif font-bold text-amber-300">
+                {platformStats.totalCustomers || 0}
+              </div>
+              <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                Registered Customers
+              </div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-xl text-center">
+              <div className="text-2xl font-serif font-bold text-emerald-300">
+                {platformStats.totalStaff || 0}
+              </div>
+              <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                Active Staff
+              </div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-xl text-center">
+              <div className="text-2xl font-serif font-bold text-blue-300">
+                {platformStats.totalHotels || hotels.length || 0}
+              </div>
+              <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                Operating Hotels
+              </div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-xl text-center">
+              <div className="text-2xl font-serif font-bold text-purple-300">
+                {platformStats.totalRooms || 0}
+              </div>
+              <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                Rooms & Suites
+              </div>
             </div>
           </div>
         </div>

@@ -138,7 +138,7 @@ export default function AdminDashboard() {
       )}
 
       {/* KPI Cards (Displays 100% genuine real-time data) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatsCard
           title="Available Rooms"
           value={`${stats?.availableRooms ?? 0} / ${stats?.totalRooms ?? 0}`}
@@ -147,11 +147,18 @@ export default function AdminDashboard() {
           color="blue"
         />
         <StatsCard
-          title="Monthly Hotel Revenue"
-          value={`₹${(stats?.monthlyRevenue ?? 0).toLocaleString()}`}
-          subtitle="Target / income recorded"
-          icon={TrendingUp}
-          color="green"
+          title="Valued Customers"
+          value={stats?.customersCount ?? 0}
+          subtitle="Registered hotel guests"
+          icon={UserCheck}
+          color="purple"
+        />
+        <StatsCard
+          title="Registered Staff"
+          value={stats?.staffCount ?? 0}
+          subtitle={stats?.feedbacksCount > 0 ? `Avg: ${stats?.avgRating} ★` : 'Active personnel'}
+          icon={Users}
+          color="indigo"
         />
         <StatsCard
           title="Active Guest Bookings"
@@ -161,67 +168,85 @@ export default function AdminDashboard() {
           color="amber"
         />
         <StatsCard
-          title="Registered Staff"
-          value={stats?.staffCount ?? 0}
-          subtitle={stats?.feedbacksCount > 0 ? `Avg Rating: ${stats?.avgRating} ★` : 'No guest reviews yet'}
-          icon={Users}
-          color="purple"
+          title="Monthly Hotel Revenue"
+          value={`₹${(stats?.monthlyRevenue ?? 0).toLocaleString()}`}
+          subtitle="Recorded income"
+          icon={TrendingUp}
+          color="green"
         />
       </div>
 
       {/* Quick Ops Navigation Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-3">
               <BedDouble className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-serif font-bold text-slate-900">Room Inventory</h3>
+            <h3 className="text-sm font-serif font-bold text-slate-900">Room Inventory</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Add new deluxe rooms and suites. Inspect availability status (Available, Booked, Cleaning) in real time.
+              Add new rooms and suites. Inspect live availability and pricing.
             </p>
           </div>
           <Link
             to="/admin/rooms"
-            className="mt-5 inline-flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 gap-1"
+            className="mt-4 inline-flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 gap-1"
           >
-            Open Room Inventory ({stats?.totalRooms ?? 0} Rooms) <ChevronRight className="w-3.5 h-3.5" />
+            Rooms ({stats?.totalRooms ?? 0}) <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold mb-3">
+              <UserCheck className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-serif font-bold text-slate-900">Customer Details</h3>
+            <p className="text-xs text-slate-500 mt-1">
+              Inspect guest directory, verify contact information, and delete customer accounts.
+            </p>
+          </div>
+          <Link
+            to="/admin/customers"
+            className="mt-4 inline-flex items-center text-xs font-bold text-purple-600 hover:text-purple-700 gap-1"
+          >
+            Customers ({stats?.customersCount ?? 0}) <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold mb-3">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-serif font-bold text-slate-900">Staff & Monthly Salaries</h3>
+            <h3 className="text-sm font-serif font-bold text-slate-900">Staff & Salaries</h3>
             <p className="text-xs text-slate-500 mt-1">
-              View staff registrations, record monthly salary disbursements, bonuses, deductions, and generate payslips.
+              Disburse 15-day salary payouts, assign duty, and review attendance.
             </p>
           </div>
           <Link
             to="/admin/staff"
-            className="mt-5 inline-flex items-center text-xs font-bold text-emerald-600 hover:text-emerald-700 gap-1"
+            className="mt-4 inline-flex items-center text-xs font-bold text-emerald-600 hover:text-emerald-700 gap-1"
           >
-            Manage Staff ({stats?.staffCount ?? 0} Staff) <ChevronRight className="w-3.5 h-3.5" />
+            Manage Staff ({stats?.staffCount ?? 0}) <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold mb-3">
               <Receipt className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-serif font-bold text-slate-900">Bookings & Tax Invoices</h3>
+            <h3 className="text-sm font-serif font-bold text-slate-900">Bookings & Invoices</h3>
             <p className="text-xs text-slate-500 mt-1">
-              View customer reservations, check guests in/out, view billing records, and print tax invoices.
+              Check guests in/out, view billing records, and print official tax invoices.
             </p>
           </div>
           <Link
             to="/admin/bookings"
-            className="mt-5 inline-flex items-center text-xs font-bold text-amber-600 hover:text-amber-700 gap-1"
+            className="mt-4 inline-flex items-center text-xs font-bold text-amber-600 hover:text-amber-700 gap-1"
           >
-            Manage Bookings ({stats?.bookingsCount ?? 0} Bookings) <ChevronRight className="w-3.5 h-3.5" />
+            Bookings ({stats?.bookingsCount ?? 0}) <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>

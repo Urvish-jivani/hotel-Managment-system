@@ -10,6 +10,45 @@ const { getIsConnected } = require('../config/db');
 const mockStore = require('../utils/mockStore');
 const { protect, authorize } = require('../middleware/auth');
 
+// @route   GET /api/stats/public
+// @desc    Public overview statistics for Home landing page and guest dashboard
+router.get('/public', async (req, res) => {
+  try {
+    if (getIsConnected()) {
+      const totalHotels = await Hotel.countDocuments();
+      const totalRooms = await Room.countDocuments();
+      const totalStaff = await User.countDocuments({ role: 'staff' });
+      const totalCustomers = await User.countDocuments({ role: 'customer' });
+      const totalBookings = await Booking.countDocuments();
+
+      res.json({
+        success: true,
+        data: {
+          totalHotels,
+          totalRooms,
+          totalStaff,
+          totalCustomers,
+          totalBookings
+        }
+      });
+    } else {
+      const hotels = mockStore.getHotels();
+      res.json({
+        success: true,
+        data: {
+          totalHotels: hotels.length,
+          totalRooms: mockStore.rooms.length,
+          totalStaff: mockStore.users.filter(u => u.role === 'staff').length,
+          totalCustomers: mockStore.users.filter(u => u.role === 'customer').length,
+          totalBookings: mockStore.bookings.length
+        }
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // @route   GET /api/stats/superadmin
 // @desc    Dashboard overview statistics for Super Admin
 router.get('/superadmin', protect, authorize('superadmin'), async (req, res) => {
@@ -102,6 +141,7 @@ router.get('/admin', protect, authorize('admin', 'superadmin'), async (req, res)
       const occupancyRate = totalRooms > 0 ? Math.round((bookedRooms / totalRooms) * 100) : 0;
 
       const staffCount = await User.countDocuments({ role: 'staff', hotelId });
+      const customersCount = await User.countDocuments({ role: 'customer' });
       const bookingsCount = await Booking.countDocuments({ hotelId });
       const activeBookings = await Booking.countDocuments({ hotelId, status: { $in: ['confirmed', 'checked_in'] } });
       const bills = await Bill.find({ hotelId });
@@ -126,6 +166,7 @@ router.get('/admin', protect, authorize('admin', 'superadmin'), async (req, res)
           cleaningRooms,
           occupancyRate,
           staffCount,
+          customersCount,
           bookingsCount,
           activeBookings,
           pendingBills,
@@ -143,6 +184,7 @@ router.get('/admin', protect, authorize('admin', 'superadmin'), async (req, res)
       const occupancyRate = totalRooms > 0 ? Math.round((bookedRooms / totalRooms) * 100) : 0;
 
       const staffCount = mockStore.users.filter(u => u.role === 'staff' && (u.hotelId === hotelId || String(u.hotelId) === String(hotelId))).length;
+      const customersCount = mockStore.users.filter(u => u.role === 'customer').length;
       const hotelBookings = mockStore.getBookings({ hotelId });
       const activeBookings = hotelBookings.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length;
       const bills = mockStore.getBills({ hotelId });
@@ -166,6 +208,7 @@ router.get('/admin', protect, authorize('admin', 'superadmin'), async (req, res)
           cleaningRooms,
           occupancyRate,
           staffCount,
+          customersCount,
           bookingsCount: hotelBookings.length,
           activeBookings,
           pendingBills,

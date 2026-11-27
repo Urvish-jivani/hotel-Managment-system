@@ -850,12 +850,30 @@ class PersistentStore {
   }
 
   addSalary(salaryData) {
-    const _id = 'sal_' + Date.now();
+    const staffId = salaryData.staffId;
     const base = Number(salaryData.baseSalary) || 25000;
     const bonus = Number(salaryData.bonus) || 0;
     const deductions = Number(salaryData.deductions) || 0;
     const netSalary = base + bonus - deductions;
 
+    // Enforce 15-day salary payment restriction
+    const recentSalary = this.salaries
+      .filter(s => (s.staffId === staffId || String(s.staffId) === String(staffId) || s.staffId?._id === staffId) && (s.status === 'paid' || !s.status))
+      .sort((a, b) => new Date(b.paymentDate || b.createdAt).getTime() - new Date(a.paymentDate || a.createdAt).getTime())[0];
+
+    if (recentSalary) {
+      const lastDate = new Date(recentSalary.paymentDate || recentSalary.createdAt);
+      const diffMs = Date.now() - lastDate.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      if (diffDays < 15) {
+        const daysRemaining = Math.max(1, Math.ceil(15 - diffDays));
+        const err = new Error(`Salary for this staff member was already disbursed on ${lastDate.toLocaleDateString()}. Next salary payment can only be made after 15 days (${daysRemaining} day${daysRemaining > 1 ? 's' : ''} remaining).`);
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+
+    const _id = 'sal_' + Date.now();
     const newSalary = {
       _id,
       baseSalary: base,
