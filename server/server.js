@@ -25,6 +25,34 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
+// URL normalization for Vercel serverless rewrites and edge proxying
+app.use((req, res, next) => {
+  // If Vercel rewrote URL to generic file path, restore original path from headers
+  const forwarded = req.headers['x-forwarded-uri'] || 
+                    req.headers['x-matched-path'] || 
+                    req.headers['x-original-url'];
+  
+  if (forwarded && (req.url.startsWith('/api/index') || req.url.startsWith('/api/[...') || req.url === '/api' || req.url === '/api/')) {
+    req.url = forwarded;
+  }
+  
+  if (req.query && req.query.__path) {
+    req.url = `/api/${req.query.__path}`;
+  }
+  
+  next();
+});
+
+// Database connection initialization for serverless and local environments
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch (e) {
+    // continue in fallback mode
+  }
+  next();
+});
+
 // Health check endpoint (both /api/health and /health)
 app.get(['/api/health', '/health'], (req, res) => {
   res.json({
