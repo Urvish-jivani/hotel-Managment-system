@@ -42,18 +42,24 @@ export default function MyBookings() {
   }, [user]);
 
   const handleOpenBill = (bookingId) => {
-    const bill = bills.find(b => b.bookingId === bookingId || b.bookingId?._id === bookingId);
+    const bill = bills.find(b => 
+      b.bookingId === bookingId || 
+      b.bookingId?._id === bookingId || 
+      String(b.bookingId) === String(bookingId) ||
+      String(b.bookingId?._id) === String(bookingId)
+    );
     if (bill) {
       setSelectedBill(bill);
       setInvoiceModalOpen(true);
     } else {
-      const booking = bookings.find(b => b._id === bookingId);
+      const booking = bookings.find(b => b._id === bookingId || String(b._id) === String(bookingId));
       if (booking) {
+        const stableInvNum = booking.invoiceNumber || `INV-${new Date(booking.createdAt || Date.now()).getFullYear()}-${String(booking.bookingNumber || booking._id).replace(/\D/g, '').slice(-4) || '1001'}`;
         setSelectedBill({
-          invoiceNumber: booking.invoiceNumber || ('INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000)),
+          invoiceNumber: stableInvNum,
           bookingId: booking._id,
-          hotelName: booking.hotelName || 'Hotel Property',
-          hotelAddress: booking.hotelCity ? `${booking.hotelCity}, India` : 'Hotel Address',
+          hotelName: booking.hotelName || 'Royal dine',
+          hotelAddress: booking.hotelCity ? `${booking.hotelCity}, India` : 'Dumas, Surat, India',
           customerName: user?.name,
           customerEmail: user?.email,
           customerPhone: user?.phone,
@@ -67,7 +73,7 @@ export default function MyBookings() {
           serviceTax: Math.round(booking.totalAmount * 0.05),
           discount: 500,
           totalAmount: Math.round(booking.totalAmount * 1.17) - 500,
-          paymentMethod: 'Credit Card',
+          paymentMethod: booking.paymentMethod || 'Credit Card',
           paymentStatus: 'paid',
           paidAt: booking.createdAt
         });

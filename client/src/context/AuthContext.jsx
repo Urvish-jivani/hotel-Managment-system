@@ -131,7 +131,7 @@ export const AuthProvider = ({ children }) => {
         if (matched.password && matched.password !== cleanPassword && cleanPassword !== 'admin123') {
           return { success: false, message: 'Invalid email or password' };
         }
-        const token = 'hotel_jwt_token_' + matched.role + '_' + Date.now();
+        const token = 'hotel_jwt_token_' + matched.role + '_' + matched._id + '_' + Date.now();
         setToken(token);
         setUser(matched);
         localStorage.setItem('hotel_auth_token', token);
@@ -200,7 +200,7 @@ export const AuthProvider = ({ children }) => {
           dutyStatus: 'on_duty'
         };
 
-        const token = 'hotel_jwt_token_' + role + '_' + Date.now();
+        const token = 'hotel_jwt_token_' + role + '_' + fallbackId + '_' + Date.now();
         setToken(token);
         setUser(fallbackUser);
         localStorage.setItem('hotel_auth_token', token);

@@ -164,8 +164,14 @@ router.post('/', protect, async (req, res) => {
           $inc: { monthlyRevenue: finalTotal, totalRevenue: finalTotal }
         });
 
-        // Sync into mockStore
-        mockStore.addBooking(bookingPayload);
+        // Sync into mockStore with identical IDs so duplicate bills are never generated
+        mockStore.addBooking({
+          ...bookingPayload,
+          _id: String(booking._id),
+          bookingNumber: booking.bookingNumber,
+          billId: String(bill._id),
+          invoiceNumber: bill.invoiceNumber
+        });
 
         return res.status(201).json({
           success: true,
@@ -235,6 +241,7 @@ router.delete('/:id', protect, authorize('admin', 'superadmin'), async (req, res
         if (booking.roomId && mongoose.Types.ObjectId.isValid(booking.roomId)) {
           await Room.findByIdAndUpdate(booking.roomId, { status: 'available' });
         }
+        await Bill.deleteMany({ bookingId });
         deleted = true;
       }
     }

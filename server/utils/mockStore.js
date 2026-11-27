@@ -399,7 +399,8 @@ class PersistentStore {
       if (!room) return;
 
       const checkOut = new Date(b.checkOutDate);
-      const isPastCheckout = now >= checkOut;
+      checkOut.setHours(23, 59, 59, 999);
+      const isPastCheckout = now > checkOut;
 
       if ((b.status === 'confirmed' || b.status === 'checked_in') && isPastCheckout) {
         // Guest stay is complete -> automatically check out and set room to cleaning
@@ -435,12 +436,11 @@ class PersistentStore {
       const hotel = this.hotels.find(h => h._id === room.hotelId || String(h._id) === String(room.hotelId));
       const activeBooking = this.bookings.find(b => 
         (b.roomId === room._id || String(b.roomId) === String(room._id)) &&
-        (b.status === 'confirmed' || b.status === 'checked_in') &&
-        new Date(b.checkOutDate) > now
+        (b.status === 'confirmed' || b.status === 'checked_in')
       );
 
       // Status is booked if there is an active reservation, otherwise respect room status
-      const effectiveStatus = activeBooking ? 'booked' : (room.status || 'available');
+      const effectiveStatus = (room.status === 'booked' || activeBooking) ? 'booked' : (room.status || 'available');
 
       return {
         ...room,
@@ -528,17 +528,22 @@ class PersistentStore {
   }
 
   addBooking(bookingData) {
-    const _id = 'bk_' + Date.now();
-    const bookingNumber = 'BK-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+    const _id = bookingData._id ? String(bookingData._id) : ('bk_' + Date.now());
+    const bookingNumber = bookingData.bookingNumber || ('BK-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000));
     const newBooking = {
+      ...bookingData,
       _id,
       bookingNumber,
-      status: 'confirmed',
-      paymentStatus: 'paid',
-      createdAt: new Date(),
-      ...bookingData
+      status: bookingData.status || 'confirmed',
+      paymentStatus: bookingData.paymentStatus || 'paid',
+      createdAt: bookingData.createdAt || new Date()
     };
-    this.bookings.push(newBooking);
+    const existingBkIdx = this.bookings.findIndex(b => b._id === _id || String(b._id) === String(_id));
+    if (existingBkIdx >= 0) {
+      this.bookings[existingBkIdx] = newBooking;
+    } else {
+      this.bookings.push(newBooking);
+    }
 
     // Update room status
     const roomIdx = this.rooms.findIndex(r => r._id === bookingData.roomId || String(r._id) === String(bookingData.roomId));
@@ -546,8 +551,9 @@ class PersistentStore {
       this.rooms[roomIdx].status = 'booked';
     }
 
-    // Generate Bill
-    const invoiceNumber = 'INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+    // Generate Bill (Deterministic, exactly ONE bill per booking)
+    const invoiceNumber = bookingData.invoiceNumber || ('INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000));
+    const billId = bookingData.billId ? String(bookingData.billId) : ('bill_' + Date.now());
     const roomCharges = Number(bookingData.totalAmount) || 5000;
     const gst = Math.round(roomCharges * 0.12);
     const serviceTax = Math.round(roomCharges * 0.05);
@@ -555,7 +561,7 @@ class PersistentStore {
     const finalTotal = roomCharges + gst + serviceTax - discount;
 
     const newBill = {
-      _id: 'bill_' + Date.now(),
+      _id: billId,
       invoiceNumber,
       bookingId: _id,
       hotelId: bookingData.hotelId,
@@ -571,7 +577,13 @@ class PersistentStore {
       paidAt: new Date(),
       createdAt: new Date()
     };
-    this.bills.push(newBill);
+    // Ensure only ONE bill per booking is ever stored
+    const existingBillIdx = this.bills.findIndex(bi => bi.bookingId === _id || String(bi.bookingId) === String(_id));
+    if (existingBillIdx === -1) {
+      this.bills.push(newBill);
+    } else {
+      this.bills[existingBillIdx] = newBill;
+    }
 
     // Update hotel revenue
     const hotelIdx = this.hotels.findIndex(h => h._id === bookingData.hotelId || String(h._id) === String(bookingData.hotelId));
@@ -611,6 +623,8 @@ class PersistentStore {
       if (room && room.status === 'booked') {
         room.status = 'available';
       }
+      // Also delete the associated bill
+      this.bills = this.bills.filter(bi => bi.bookingId !== removed._id && String(bi.bookingId) !== String(removed._id));
       this.saveToDisk();
       return removed;
     }
@@ -619,7 +633,20 @@ class PersistentStore {
 
   // --- Bills ---
   getBills(filter = {}) {
-    let result = [...this.bills];
+    // Return only valid bills and deduplicate by bookingId
+    const seenBookingIds = new Set();
+    let result = [];
+    for (const bill of this.bills) {
+      const bId = String(bill.bookingId);
+      const bookingExists = this.bookings.some(b => String(b._id) === bId);
+      // Keep baseline sample bill if no bookings yet
+      if (!bookingExists && bill._id !== 'bill_1795798745935') continue;
+      if (!seenBookingIds.has(bId)) {
+        seenBookingIds.add(bId);
+        result.push(bill);
+      }
+    }
+
     if (filter.hotelId) {
       result = result.filter(b => b.hotelId === filter.hotelId || String(b.hotelId) === String(filter.hotelId));
     }

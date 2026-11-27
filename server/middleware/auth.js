@@ -24,14 +24,20 @@ const protect = async (req, res, next) => {
     let userId = null;
     let userRole = null;
 
-    // Handle client fallback tokens (e.g. hotel_jwt_token_customer_123456)
+    // Handle client fallback tokens (e.g. hotel_jwt_token_customer_user_123456_timestamp)
     if (token.startsWith('hotel_jwt_token_')) {
       const parts = token.split('_');
-      // Format: hotel_jwt_token_{role}_{timestamp}
+      // Format could be hotel_jwt_token_{role}_{id}_{timestamp} or hotel_jwt_token_{role}_{timestamp}
       userRole = parts[3] || 'customer';
+      let possibleId = parts.slice(4, -1).join('_') || parts[4] || null;
 
-      // Find user from mockStore or MongoDB
-      let user = mockStore.users.find(u => u.role === userRole);
+      let user = null;
+      if (possibleId) {
+        user = mockStore.findUserById(possibleId) || mockStore.findUserById('user_' + possibleId);
+      }
+      if (!user) {
+        user = mockStore.users.find(u => u.role === userRole);
+      }
       if (!user && getIsConnected()) {
         user = await User.findOne({ role: userRole });
       }

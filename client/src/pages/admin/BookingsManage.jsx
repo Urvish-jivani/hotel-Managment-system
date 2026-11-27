@@ -76,16 +76,22 @@ export default function BookingsManage() {
   };
 
   const handleOpenBill = (bookingId) => {
-    const bill = bills.find(b => b.bookingId === bookingId || b.bookingId?._id === bookingId);
+    const bill = bills.find(b => 
+      b.bookingId === bookingId || 
+      b.bookingId?._id === bookingId ||
+      String(b.bookingId) === String(bookingId) ||
+      String(b.bookingId?._id) === String(bookingId)
+    );
     if (bill) {
       setSelectedBill(bill);
       setInvoiceModalOpen(true);
     } else {
       // Fallback generate preview bill
-      const booking = bookings.find(b => b._id === bookingId);
+      const booking = bookings.find(b => b._id === bookingId || String(b._id) === String(bookingId));
       if (booking) {
+        const stableInvNum = booking.invoiceNumber || `INV-${new Date(booking.createdAt || Date.now()).getFullYear()}-${String(booking.bookingNumber || booking._id).replace(/\D/g, '').slice(-4) || '1001'}`;
         setSelectedBill({
-          invoiceNumber: booking.invoiceNumber || 'INV-2026-999',
+          invoiceNumber: stableInvNum,
           bookingId: booking._id,
           hotelName: booking.hotelName || 'Royal dine',
           hotelAddress: booking.hotelCity ? `${booking.hotelCity}, India` : 'Dumas, Surat, Gujarat, India',
@@ -102,7 +108,7 @@ export default function BookingsManage() {
           serviceTax: Math.round(booking.totalAmount * 0.05),
           discount: 500,
           totalAmount: Math.round(booking.totalAmount * 1.17) - 500,
-          paymentMethod: 'Credit Card',
+          paymentMethod: booking.paymentMethod || 'Credit Card',
           paymentStatus: 'paid',
           paidAt: booking.createdAt
         });

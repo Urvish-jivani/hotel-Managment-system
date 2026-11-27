@@ -44,7 +44,12 @@ export default function CustomerDashboard() {
   }, [user]);
 
   const openBill = (billId) => {
-    const target = bills.find(b => b._id === billId || b.bookingId === billId);
+    const target = bills.find(b => 
+      b._id === billId || 
+      b.bookingId === billId ||
+      String(b.bookingId) === String(billId) ||
+      String(b.bookingId?._id) === String(billId)
+    );
     if (target) {
       setSelectedBill(target);
       setInvoiceModalOpen(true);

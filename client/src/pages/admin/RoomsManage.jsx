@@ -49,6 +49,13 @@ export default function RoomsManage() {
         try {
           const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
           if (localStored.length > 0) {
+            const serverMap = new Map(serverRooms.map(r => [String(r._id), r]));
+            const updatedLocal = localStored.map(lr => {
+              const sr = serverMap.get(String(lr._id));
+              return sr ? { ...lr, status: sr.status, activeBooking: sr.activeBooking } : lr;
+            });
+            localStorage.setItem('hotel_local_rooms', JSON.stringify(updatedLocal));
+
             const serverIds = new Set(serverRooms.map(r => String(r._id)));
             localStored.forEach(lr => {
               if (!serverIds.has(String(lr._id))) {

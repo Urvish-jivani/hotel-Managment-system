@@ -59,6 +59,13 @@ export default function ExploreHotels() {
       try {
         const local = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
         if (Array.isArray(local) && local.length > 0) {
+          const serverMap = new Map(serverRooms.map(r => [String(r._id), r]));
+          const updatedLocal = local.map(lr => {
+            const sr = serverMap.get(String(lr._id));
+            return sr ? { ...lr, status: sr.status, activeBooking: sr.activeBooking } : lr;
+          });
+          localStorage.setItem('hotel_local_rooms', JSON.stringify(updatedLocal));
+
           const idSet = new Set(serverRooms.map(r => String(r._id)));
           local.forEach(lr => {
             if (!idSet.has(String(lr._id))) {
