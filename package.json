@@ -1,0 +1,29 @@
+{
+  "name": "hotel-management-system",
+  "version": "1.0.0",
+  "description": "Multi-Hotel Management System with Super Admin, Admin, Staff, and Customer Panels",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "build": "cd client && npm run build",
+    "seed": "cd server && npm run seed",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install"
+  },
+  "keywords": [
+    "hotel-management",
+    "react",
+    "nodejs",
+    "mongodb",
+    "mern",
+    "multi-hotel",
+    "tailwind"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

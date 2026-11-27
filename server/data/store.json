@@ -1,0 +1,258 @@
+{
+  "hotels": [
+    {
+      "_id": "hotel_1795798474423",
+      "monthlyRevenue": 1258170,
+      "totalRevenue": 7258170,
+      "totalRooms": 0,
+      "status": "active",
+      "images": [
+        "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80"
+      ],
+      "amenities": [
+        "Free WiFi",
+        "Swimming Pool",
+        "Room Service",
+        "Air Conditioning"
+      ],
+      "name": "Royal dine",
+      "code": "H-205",
+      "city": "surat",
+      "address": "dumas surat",
+      "starRating": 5,
+      "contactEmail": "royaldine@gmail.com",
+      "contactPhone": "9988776644",
+      "description": "",
+      "createdAt": "2026-11-27T16:54:34.423Z",
+      "adminId": "user_1795798474506"
+    }
+  ],
+  "users": [
+    {
+      "_id": "user_superadmin",
+      "name": "Alexander Sterling (Super Admin)",
+      "email": "superadmin@hotel.com",
+      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
+      "role": "superadmin",
+      "phone": "+91 99999 00001",
+      "address": "HQ Headquarters, Executive Tower, Mumbai",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
+      "createdAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "_id": "user_staff_1",
+      "name": "Sunita Verma (Front Desk Lead)",
+      "email": "staff@hotel.com",
+      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
+      "role": "staff",
+      "hotelId": "hotel_101",
+      "phone": "+91 98765 43210",
+      "department": "Front Desk & Guest Services",
+      "designation": "Senior Front Desk Officer",
+      "salary": 45000,
+      "dutyStatus": "on_duty",
+      "address": "Sector 22, Rohini, New Delhi",
+      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
+      "createdAt": "2024-04-01T00:00:00.000Z"
+    },
+    {
+      "_id": "user_staff_2",
+      "name": "Amit Patel (Head of Housekeeping)",
+      "email": "staff.amit@hotel.com",
+      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
+      "role": "staff",
+      "hotelId": "hotel_101",
+      "phone": "+91 98765 43211",
+      "department": "Housekeeping",
+      "designation": "Supervisor",
+      "salary": 38000,
+      "dutyStatus": "on_duty",
+      "address": "Karol Bagh, New Delhi",
+      "avatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80",
+      "createdAt": "2024-04-10T00:00:00.000Z"
+    },
+    {
+      "_id": "user_customer_1",
+      "name": "Rohan Mehta (Valued Guest)",
+      "email": "customer@hotel.com",
+      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
+      "role": "customer",
+      "phone": "+91 99887 66554",
+      "address": "Bandra West, Mumbai",
+      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80",
+      "createdAt": "2024-05-01T00:00:00.000Z"
+    },
+    {
+      "_id": "user_1795798348954",
+      "name": "urvish jivani9988776655",
+      "email": "urvish@gmail.com",
+      "password": "$2a$10$FZwLsZ58.fdC1HP/t4ivwe5AYXPfRVMk4tifzvBokNlVXKdpAn69e",
+      "role": "customer",
+      "hotelId": null,
+      "phone": "",
+      "department": "",
+      "designation": "",
+      "salary": 0,
+      "address": "surat",
+      "dutyStatus": "on_duty",
+      "createdAt": "2026-11-27T16:52:28.954Z"
+    },
+    {
+      "_id": "user_1795798474506",
+      "name": "meet patel",
+      "email": "meetpatel@gmail.com",
+      "password": "$2a$10$PIqRGBlTEkSXO7uKmSsPZ.87KGdxqUelEzrVa24TjWd7iCqUWwZ/e",
+      "role": "admin",
+      "hotelId": "hotel_1795798474423",
+      "phone": "9988776644",
+      "department": "Hotel Administration",
+      "designation": "General Manager",
+      "salary": 0,
+      "address": "",
+      "dutyStatus": "on_duty",
+      "createdAt": "2026-11-27T16:54:34.506Z"
+    },
+    {
+      "_id": "user_1795803033930",
+      "name": "prit shah",
+      "email": "pritshah@gmail.com",
+      "password": "$2a$10$1zoQisjeFSaCdVrhTSVMdOq0GU.lgAupTy8QRO5nE9YGUKHrK.qJS",
+      "role": "staff",
+      "hotelId": "hotel_1795798474423",
+      "phone": "88997766",
+      "department": "Front Desk",
+      "designation": "Front Desk Officer",
+      "salary": 35000,
+      "address": "",
+      "dutyStatus": "on_duty",
+      "createdAt": "2026-11-27T18:10:33.930Z"
+    }
+  ],
+  "rooms": [
+    {
+      "_id": "room_1795798713729",
+      "status": "booked",
+      "images": [
+        "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80"
+      ],
+      "hotelId": "hotel_1795798474423",
+      "roomNumber": "101",
+      "type": "Deluxe",
+      "pricePerNight": 8500,
+      "floor": 1,
+      "capacity": 2,
+      "bedType": "King Bed",
+      "sizeSqFt": 450,
+      "description": "Lavish contemporary room equipped with ultra-comfort bed and garden view.",
+      "createdAt": "2026-11-27T16:58:33.729Z"
+    }
+  ],
+  "bookings": [
+    {
+      "_id": "bk_1001",
+      "bookingNumber": "BK-2026-1001",
+      "hotelId": "hotel_101",
+      "roomId": "room_102",
+      "customerId": "user_customer_1",
+      "checkInDate": "2026-11-28T00:00:00.000Z",
+      "checkOutDate": "2026-12-01T00:00:00.000Z",
+      "totalNights": 3,
+      "guests": 2,
+      "guestName": "Rohan Mehta",
+      "guestEmail": "customer@hotel.com",
+      "guestPhone": "+91 99887 66554",
+      "specialRequests": "Late check-in around 8 PM.",
+      "pricePerNight": 12500,
+      "totalAmount": 37500,
+      "status": "checked_out",
+      "paymentStatus": "paid",
+      "createdAt": "2026-11-20T00:00:00.000Z"
+    }
+  ],
+  "bills": [
+    {
+      "_id": "bill_1001",
+      "invoiceNumber": "INV-2026-1001",
+      "bookingId": "bk_1001",
+      "hotelId": "hotel_101",
+      "customerId": "user_customer_1",
+      "roomCharges": 37500,
+      "serviceTax": 1875,
+      "gst": 4500,
+      "discount": 2000,
+      "totalAmount": 41875,
+      "paymentMethod": "Credit Card",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-984210928",
+      "paidAt": "2026-11-20T09:02:00.000Z",
+      "createdAt": "2026-11-20T09:02:00.000Z"
+    },
+    {
+      "_id": "bill_1795798745935",
+      "invoiceNumber": "INV-2026-3029",
+      "bookingId": "bk_1795798745935",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795798348954",
+      "roomCharges": 17000,
+      "gst": 2040,
+      "serviceTax": 850,
+      "discount": 500,
+      "totalAmount": 19390,
+      "paymentMethod": "Credit Card",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-235382732",
+      "paidAt": "2026-11-27T16:59:05.935Z",
+      "createdAt": "2026-11-27T16:59:05.935Z"
+    }
+  ],
+  "salaries": [
+    {
+      "_id": "sal_1001",
+      "hotelId": "hotel_101",
+      "staffId": "user_staff_1",
+      "month": "November",
+      "year": 2026,
+      "baseSalary": 45000,
+      "bonus": 5000,
+      "deductions": 1200,
+      "netSalary": 48800,
+      "status": "paid",
+      "paymentDate": "2026-11-25T00:00:00.000Z",
+      "paymentMethod": "Bank Transfer",
+      "remarks": "Monthly salary credited",
+      "createdAt": "2026-11-25T00:00:00.000Z"
+    },
+    {
+      "_id": "sal_1795799095694",
+      "baseSalary": 35000,
+      "bonus": 2000,
+      "deductions": 500,
+      "netSalary": 36500,
+      "status": "paid",
+      "paymentDate": "2026-11-27T17:04:55.694Z",
+      "paymentMethod": "Bank Transfer",
+      "remarks": "Monthly salary credited on time",
+      "hotelId": "hotel_1795798474423",
+      "staffId": "user_1795798520100",
+      "month": "November",
+      "year": 2026,
+      "createdAt": "2026-11-27T17:04:55.694Z"
+    }
+  ],
+  "feedbacks": [
+    {
+      "_id": "fb_1795802251381",
+      "rating": 5,
+      "cleanlinessRating": 5,
+      "staffRating": 5,
+      "category": "Staff Service",
+      "reply": "",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795798348954",
+      "bookingId": null,
+      "staffId": "user_1795798520100",
+      "comment": "very good staff",
+      "createdAt": "2026-11-27T17:57:31.381Z"
+    }
+  ]
+}
