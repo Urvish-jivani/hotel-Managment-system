@@ -33,10 +33,19 @@ export default function BookingsManage() {
         api.get(`/bookings?hotelId=${hotelId}`),
         api.get(`/bills?hotelId=${hotelId}`)
       ]);
-      if (bkRes.data.success) setBookings(bkRes.data.data);
+      if (bkRes.data.success) {
+        setBookings(bkRes.data.data);
+        try {
+          localStorage.setItem('hotel_mock_bookings', JSON.stringify(bkRes.data.data));
+        } catch (e) {}
+      }
       if (billRes.data.success) setBills(billRes.data.data);
     } catch (err) {
       console.error('Failed to load bookings:', err);
+      try {
+        const cached = JSON.parse(localStorage.getItem('hotel_mock_bookings') || '[]');
+        if (cached.length > 0) setBookings(cached);
+      } catch (e) {}
     } finally {
       setLoading(false);
     }

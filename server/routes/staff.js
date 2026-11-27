@@ -61,8 +61,8 @@ router.get('/', protect, authorize('admin', 'superadmin', 'staff', 'customer'), 
 });
 
 // @route   GET /api/staff/customers
-// @desc    Get all registered customer details with bookings stats (Admin & Super Admin)
-router.get('/customers', protect, authorize('admin', 'superadmin'), async (req, res) => {
+// @desc    Get all registered customer details with bookings stats (Admin, Super Admin, Staff)
+router.get('/customers', protect, authorize('admin', 'superadmin', 'staff'), async (req, res) => {
   try {
     if (getIsConnected()) {
       const customers = await User.find({ role: 'customer' }).select('-password').sort({ createdAt: -1 });
@@ -91,9 +91,9 @@ router.get('/customers', protect, authorize('admin', 'superadmin'), async (req, 
   }
 });
 
-// @route   DELETE /api/staff/customers/:id
+// @route   DELETE /api/staff/customers/:id or /api/customers/:id
 // @desc    Delete a customer account (Admin & Super Admin)
-router.delete('/customers/:id', protect, authorize('admin', 'superadmin'), async (req, res) => {
+router.delete(['/customers/:id', '/:id'], protect, authorize('admin', 'superadmin'), async (req, res) => {
   try {
     const customerId = req.params.id;
     let customerName = '';
@@ -111,9 +111,9 @@ router.delete('/customers/:id', protect, authorize('admin', 'superadmin'), async
     const mockCustomer = mockStore.users.find(u => (u._id === customerId || String(u._id) === String(customerId)) && u.role === 'customer');
     if (mockCustomer) {
       customerName = customerName || mockCustomer.name;
-      mockStore.deleteUser(customerId);
-      deleted = true;
     }
+    const mockDeleted = mockStore.deleteCustomer(customerId);
+    if (mockDeleted) deleted = true;
 
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Customer account not found' });

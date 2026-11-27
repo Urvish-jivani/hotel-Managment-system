@@ -11,6 +11,7 @@ const roomRoutes = require('./routes/rooms');
 const bookingRoutes = require('./routes/bookings');
 const billRoutes = require('./routes/bills');
 const staffRoutes = require('./routes/staff');
+const customerRoutes = require('./routes/customers');
 const salaryRoutes = require('./routes/salaries');
 const feedbackRoutes = require('./routes/feedback');
 const statsRoutes = require('./routes/stats');
@@ -71,6 +72,7 @@ const apiRoutes = [
   ['/bookings', bookingRoutes],
   ['/bills', billRoutes],
   ['/staff', staffRoutes],
+  ['/customers', customerRoutes],
   ['/salaries', salaryRoutes],
   ['/feedback', feedbackRoutes],
   ['/stats', statsRoutes]

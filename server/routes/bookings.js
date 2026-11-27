@@ -77,7 +77,7 @@ router.post('/', protect, async (req, res) => {
       paymentMethod
     } = req.body;
 
-    if (!hotelId || !roomId || !checkInDate || !checkOutDate) {
+    if (!roomId || !checkInDate || !checkOutDate) {
       return res.status(400).json({ success: false, message: 'Please provide all booking details' });
     }
 
@@ -101,8 +101,10 @@ router.post('/', protect, async (req, res) => {
       });
     }
 
+    const assignedHotelId = hotelId || room.hotelId || (mockStore.hotels[0]?._id) || 'hotel_1795798474423';
+
     const bookingPayload = {
-      hotelId,
+      hotelId: assignedHotelId,
       roomId,
       customerId: req.user._id,
       checkInDate: new Date(checkInDate),

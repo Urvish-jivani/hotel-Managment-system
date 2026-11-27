@@ -308,19 +308,93 @@ class PersistentStore {
   }
 
   getCustomers() {
-    return this.users
+    const customerMap = new Map();
+
+    // 1. Add all registered customers from this.users
+    this.users
       .filter(u => u.role === 'customer')
-      .map(customer => {
-        const { password, ...safeCustomer } = customer;
-        const customerBookings = this.bookings.filter(b => b.customerId === customer._id || String(b.customerId) === String(customer._id));
-        const customerBills = this.bills.filter(b => b.customerId === customer._id || String(b.customerId) === String(customer._id));
-        const totalSpent = customerBills.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0);
-        return {
-          ...safeCustomer,
-          totalBookings: customerBookings.length,
-          totalSpent
-        };
+      .forEach(u => {
+        const { password, ...safeUser } = u;
+        const idKey = String(u._id);
+        const emailKey = u.email ? u.email.toLowerCase().trim() : '';
+        customerMap.set(idKey, {
+          ...safeUser,
+          totalBookings: 0,
+          totalSpent: 0
+        });
+        if (emailKey) {
+          customerMap.set(emailKey, idKey);
+        }
       });
+
+    // 2. Discover guest bookers or update booking counts / spend
+    this.bookings.forEach(b => {
+      let custObj = null;
+      const cId = b.customerId ? String(b.customerId) : null;
+      const email = b.guestEmail ? b.guestEmail.toLowerCase().trim() : '';
+
+      if (cId && customerMap.has(cId) && typeof customerMap.get(cId) === 'object') {
+        custObj = customerMap.get(cId);
+      } else if (email && customerMap.has(email)) {
+        const mappedId = customerMap.get(email);
+        if (typeof mappedId === 'string' && customerMap.has(mappedId)) {
+          custObj = customerMap.get(mappedId);
+        }
+      }
+
+      if (!custObj) {
+        // Create customer entry for guest booker
+        const newCustId = cId || ('cust_' + (email ? email.replace(/[^a-zA-Z0-9]/g, '_') : Date.now()));
+        custObj = {
+          _id: newCustId,
+          name: b.guestName || 'Valued Guest',
+          email: b.guestEmail || '',
+          phone: b.guestPhone || '',
+          role: 'customer',
+          address: '',
+          dutyStatus: 'on_duty',
+          createdAt: b.createdAt || new Date(),
+          totalBookings: 0,
+          totalSpent: 0
+        };
+        customerMap.set(newCustId, custObj);
+        if (email) customerMap.set(email, newCustId);
+      }
+
+      custObj.totalBookings = (custObj.totalBookings || 0) + 1;
+      const bill = this.bills.find(bi => bi.bookingId === b._id || String(bi.bookingId) === String(b._id));
+      const amount = bill ? Number(bill.totalAmount) : (Number(b.totalAmount) || 0);
+      custObj.totalSpent = (custObj.totalSpent || 0) + (amount || 0);
+    });
+
+    // Extract unique customer objects
+    const result = [];
+    const seen = new Set();
+    for (const val of customerMap.values()) {
+      if (typeof val === 'object' && val !== null && !seen.has(String(val._id))) {
+        seen.add(String(val._id));
+        result.push(val);
+      }
+    }
+    return result;
+  }
+
+  deleteCustomer(id) {
+    const sId = String(id);
+    const initialUsersLen = this.users.length;
+    this.users = this.users.filter(u => String(u._id) !== sId && (u.email ? u.email.toLowerCase() !== sId.toLowerCase() : true));
+    
+    // Also remove bookings belonging to this customer
+    const bookingsToRemove = this.bookings.filter(b => 
+      String(b.customerId) === sId || 
+      (b.guestEmail && b.guestEmail.toLowerCase() === sId.toLowerCase())
+    );
+    bookingsToRemove.forEach(b => {
+      this.deleteBooking(b._id);
+    });
+
+    this.saveToDisk();
+    return this.users.length < initialUsersLen || bookingsToRemove.length > 0;
   }
 
   // --- Hotels ---
@@ -502,7 +576,11 @@ class PersistentStore {
   getBookings(filter = {}) {
     let result = [...this.bookings];
     if (filter.hotelId) {
-      result = result.filter(b => b.hotelId === filter.hotelId || String(b.hotelId) === String(filter.hotelId));
+      result = result.filter(b => {
+        if (!b.hotelId) return true;
+        const bHotel = typeof b.hotelId === 'object' && b.hotelId !== null ? (b.hotelId._id || b.hotelId.id) : b.hotelId;
+        return String(bHotel) === String(filter.hotelId);
+      });
     }
     if (filter.customerId) {
       result = result.filter(b => b.customerId === filter.customerId || String(b.customerId) === String(filter.customerId));
@@ -512,16 +590,16 @@ class PersistentStore {
       const hotel = this.hotels.find(h => h._id === b.hotelId || String(h._id) === String(b.hotelId));
       const room = this.rooms.find(r => r._id === b.roomId || String(r._id) === String(b.roomId));
       const customer = this.users.find(u => u._id === b.customerId || String(u._id) === String(b.customerId));
-      const bill = this.bills.find(bi => bi.bookingId === b._id);
+      const bill = this.bills.find(bi => bi.bookingId === b._id || String(bi.bookingId) === String(b._id));
       return {
         ...b,
-        hotelName: hotel ? hotel.name : 'Hotel',
-        hotelCity: hotel ? hotel.city : '',
+        hotelName: hotel ? hotel.name : 'Royal dine',
+        hotelCity: hotel ? hotel.city : 'Surat',
         roomNumber: room ? room.roomNumber : 'N/A',
-        roomType: room ? room.type : 'Standard',
-        customerName: customer ? customer.name : b.guestName,
-        customerEmail: customer ? customer.email : b.guestEmail,
-        customerPhone: customer ? customer.phone : b.guestPhone,
+        roomType: room ? room.type : 'Deluxe',
+        customerName: b.guestName || (customer ? customer.name : 'Valued Guest'),
+        customerEmail: b.guestEmail || (customer ? customer.email : ''),
+        customerPhone: b.guestPhone || (customer ? customer.phone : ''),
         invoiceNumber: bill ? bill.invoiceNumber : null
       };
     });
@@ -530,9 +608,32 @@ class PersistentStore {
   addBooking(bookingData) {
     const _id = bookingData._id ? String(bookingData._id) : ('bk_' + Date.now());
     const bookingNumber = bookingData.bookingNumber || ('BK-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000));
+    const assignedHotelId = bookingData.hotelId || (this.hotels[0]?._id) || 'hotel_1795798474423';
+    
+    // Auto-register/sync customer into this.users if email provided
+    if (bookingData.guestEmail) {
+      const cleanEmail = bookingData.guestEmail.trim().toLowerCase();
+      const existingCust = this.users.find(u => u.email && u.email.toLowerCase() === cleanEmail);
+      if (!existingCust) {
+        this.users.push({
+          _id: bookingData.customerId || ('user_' + Date.now()),
+          name: bookingData.guestName || 'Guest Customer',
+          email: cleanEmail,
+          password: '$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu',
+          role: 'customer',
+          hotelId: null,
+          phone: bookingData.guestPhone || '',
+          address: '',
+          dutyStatus: 'on_duty',
+          createdAt: new Date()
+        });
+      }
+    }
+
     const newBooking = {
       ...bookingData,
       _id,
+      hotelId: assignedHotelId,
       bookingNumber,
       status: bookingData.status || 'confirmed',
       paymentStatus: bookingData.paymentStatus || 'paid',
@@ -564,7 +665,7 @@ class PersistentStore {
       _id: billId,
       invoiceNumber,
       bookingId: _id,
-      hotelId: bookingData.hotelId,
+      hotelId: assignedHotelId,
       customerId: bookingData.customerId,
       roomCharges,
       gst,
@@ -586,7 +687,7 @@ class PersistentStore {
     }
 
     // Update hotel revenue
-    const hotelIdx = this.hotels.findIndex(h => h._id === bookingData.hotelId || String(h._id) === String(bookingData.hotelId));
+    const hotelIdx = this.hotels.findIndex(h => h._id === assignedHotelId || String(h._id) === String(assignedHotelId));
     if (hotelIdx !== -1) {
       this.hotels[hotelIdx].monthlyRevenue = (this.hotels[hotelIdx].monthlyRevenue || 0) + finalTotal;
       this.hotels[hotelIdx].totalRevenue = (this.hotels[hotelIdx].totalRevenue || 0) + finalTotal;
@@ -639,8 +740,7 @@ class PersistentStore {
     for (const bill of this.bills) {
       const bId = String(bill.bookingId);
       const bookingExists = this.bookings.some(b => String(b._id) === bId);
-      // Keep baseline sample bill if no bookings yet
-      if (!bookingExists && bill._id !== 'bill_1795798745935') continue;
+      if (!bookingExists) continue;
       if (!seenBookingIds.has(bId)) {
         seenBookingIds.add(bId);
         result.push(bill);
@@ -648,7 +748,11 @@ class PersistentStore {
     }
 
     if (filter.hotelId) {
-      result = result.filter(b => b.hotelId === filter.hotelId || String(b.hotelId) === String(filter.hotelId));
+      result = result.filter(b => {
+        if (!b.hotelId) return true;
+        const bHotel = typeof b.hotelId === 'object' && b.hotelId !== null ? (b.hotelId._id || b.hotelId.id) : b.hotelId;
+        return String(bHotel) === String(filter.hotelId);
+      });
     }
     if (filter.customerId) {
       result = result.filter(b => b.customerId === filter.customerId || String(b.customerId) === String(filter.customerId));
@@ -657,17 +761,17 @@ class PersistentStore {
     return result.map(bill => {
       const hotel = this.hotels.find(h => h._id === bill.hotelId || String(h._id) === String(bill.hotelId));
       const customer = this.users.find(u => u._id === bill.customerId || String(u._id) === String(bill.customerId));
-      const booking = this.bookings.find(b => b._id === bill.bookingId);
-      const room = booking ? this.rooms.find(r => r._id === booking.roomId) : null;
+      const booking = this.bookings.find(b => b._id === bill.bookingId || String(b._id) === String(bill.bookingId));
+      const room = booking ? this.rooms.find(r => r._id === booking.roomId || String(r._id) === String(booking.roomId)) : null;
       return {
         ...bill,
-        hotelName: hotel ? hotel.name : 'Hotel',
-        hotelAddress: hotel ? `${hotel.address}, ${hotel.city}` : '',
-        hotelEmail: hotel ? hotel.contactEmail : '',
-        hotelPhone: hotel ? hotel.contactPhone : '',
-        customerName: customer ? customer.name : 'Valued Guest',
-        customerEmail: customer ? customer.email : '',
-        customerPhone: customer ? customer.phone : '',
+        hotelName: hotel ? hotel.name : 'Royal dine',
+        hotelAddress: hotel ? `${hotel.address}, ${hotel.city}` : 'Dumas, Surat, Gujarat, India',
+        hotelEmail: hotel ? hotel.contactEmail : 'royaldine@gmail.com',
+        hotelPhone: hotel ? hotel.contactPhone : '+91 9988776644',
+        customerName: (booking && booking.guestName) || (customer ? customer.name : 'Valued Guest'),
+        customerEmail: (booking && booking.guestEmail) || (customer ? customer.email : ''),
+        customerPhone: (booking && booking.guestPhone) || (customer ? customer.phone : ''),
         roomNumber: room ? room.roomNumber : '',
         roomType: room ? room.type : '',
         checkInDate: booking ? booking.checkInDate : null,

@@ -45,26 +45,17 @@ export default function RoomsManage() {
       const res = await api.get(`/rooms?hotelId=${hotelId}`);
       if (res.data.success) {
         let serverRooms = res.data.data || [];
-        // Ensure local persisted rooms are merged so zero rooms are ever lost
-        try {
-          const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
-          if (localStored.length > 0) {
-            const serverMap = new Map(serverRooms.map(r => [String(r._id), r]));
-            const updatedLocal = localStored.map(lr => {
-              const sr = serverMap.get(String(lr._id));
-              return sr ? { ...lr, status: sr.status, activeBooking: sr.activeBooking } : lr;
-            });
-            localStorage.setItem('hotel_local_rooms', JSON.stringify(updatedLocal));
-
-            const serverIds = new Set(serverRooms.map(r => String(r._id)));
-            localStored.forEach(lr => {
-              if (!serverIds.has(String(lr._id))) {
-                serverRooms.push(lr);
-              }
-            });
-          }
-        } catch (e) {}
-        setRooms(serverRooms);
+        if (serverRooms.length > 0) {
+          setRooms(serverRooms);
+          try {
+            localStorage.setItem('hotel_local_rooms', JSON.stringify(serverRooms));
+          } catch (e) {}
+        } else {
+          try {
+            const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+            if (localStored.length > 0) setRooms(localStored);
+          } catch (e) {}
+        }
       }
     } catch (err) {
       console.error('Failed to load rooms:', err);

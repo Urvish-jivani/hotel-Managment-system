@@ -53,9 +53,16 @@ export default function CustomersManage() {
       const res = await api.get('/staff/customers');
       if (res.data.success && Array.isArray(res.data.data)) {
         setCustomers(res.data.data);
+        try {
+          localStorage.setItem('hotel_mock_customers', JSON.stringify(res.data.data));
+        } catch (e) {}
       }
     } catch (err) {
       console.error('Failed to load customers:', err);
+      try {
+        const cached = JSON.parse(localStorage.getItem('hotel_mock_customers') || '[]');
+        if (cached.length > 0) setCustomers(cached);
+      } catch (e) {}
       showNotification('Failed to load customer list', 'error');
     } finally {
       setLoading(false);

@@ -2,8 +2,8 @@
   "hotels": [
     {
       "_id": "hotel_1795798474423",
-      "monthlyRevenue": 1368575,
-      "totalRevenue": 7368575,
+      "monthlyRevenue": 1504635,
+      "totalRevenue": 7504635,
       "totalRooms": 0,
       "status": "active",
       "images": [
@@ -83,12 +83,42 @@
       "address": "",
       "dutyStatus": "on_duty",
       "createdAt": "2026-11-27T18:10:33.930Z"
+    },
+    {
+      "_id": "user_1795821194888",
+      "name": "Kavita Shah",
+      "email": "kavita.shah@gmail.com",
+      "password": "$2a$10$wcDR3RO1Rg052fR4kGA9cOPE9.7XXuddo0Nq3fKr0fVtDY7UB2R0K",
+      "role": "customer",
+      "hotelId": null,
+      "phone": "9876500001",
+      "department": "",
+      "designation": "",
+      "salary": 0,
+      "address": "Adajan, Surat",
+      "dutyStatus": "on_duty",
+      "createdAt": "2026-11-27T23:13:14.888Z"
+    },
+    {
+      "_id": "user_1795821195013",
+      "name": "Manish Verma",
+      "email": "manish.verma@gmail.com",
+      "password": "$2a$10$Yna8O8e2vF7XuV1YP4jGUufW5Txov.oeYO91WBOEGum4TxHeAuTrW",
+      "role": "customer",
+      "hotelId": null,
+      "phone": "9876500002",
+      "department": "",
+      "designation": "",
+      "salary": 0,
+      "address": "Piplod, Surat",
+      "dutyStatus": "on_duty",
+      "createdAt": "2026-11-27T23:13:15.013Z"
     }
   ],
   "rooms": [
     {
       "_id": "room_1795798713729",
-      "status": "available",
+      "status": "booked",
       "images": [
         "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80"
       ],
@@ -105,7 +135,7 @@
     },
     {
       "_id": "room_1795817488101",
-      "status": "available",
+      "status": "booked",
       "hotelId": "hotel_1795798474423",
       "roomNumber": "202",
       "type": "Executive Suite",
@@ -118,14 +148,57 @@
       "createdAt": "2026-11-27T22:11:28.101Z"
     }
   ],
-  "bookings": [],
+  "bookings": [
+    {
+      "hotelId": "hotel_1795798474423",
+      "roomId": "room_1795798713729",
+      "customerId": "user_1795821194888",
+      "checkInDate": "2026-11-28T00:00:00.000Z",
+      "checkOutDate": "2026-11-30T00:00:00.000Z",
+      "totalNights": 2,
+      "guests": 2,
+      "guestName": "Kavita Shah",
+      "guestEmail": "kavita.shah@gmail.com",
+      "guestPhone": "9876500001",
+      "specialRequests": "",
+      "pricePerNight": 8500,
+      "totalAmount": 17000,
+      "paymentMethod": "Credit Card",
+      "_id": "bk_1795821195139",
+      "bookingNumber": "BK-2026-3841",
+      "status": "confirmed",
+      "paymentStatus": "paid",
+      "createdAt": "2026-11-27T23:13:15.139Z"
+    },
+    {
+      "hotelId": "hotel_1795798474423",
+      "roomId": "room_1795817488101",
+      "customerId": "user_1795821195013",
+      "checkInDate": "2026-11-28T00:00:00.000Z",
+      "checkOutDate": "2026-12-02T00:00:00.000Z",
+      "totalNights": 4,
+      "guests": 3,
+      "guestName": "Manish Verma",
+      "guestEmail": "manish.verma@gmail.com",
+      "guestPhone": "9876500002",
+      "specialRequests": "",
+      "pricePerNight": 12000,
+      "totalAmount": 48000,
+      "paymentMethod": "UPI",
+      "_id": "bk_1795821195143",
+      "bookingNumber": "BK-2026-7921",
+      "status": "confirmed",
+      "paymentStatus": "paid",
+      "createdAt": "2026-11-27T23:13:15.143Z"
+    }
+  ],
   "bills": [
     {
-      "_id": "bill_1795798745935",
-      "invoiceNumber": "INV-2026-3029",
-      "bookingId": "bk_1795798745935",
+      "_id": "bill_1795821195139",
+      "invoiceNumber": "INV-2026-4654",
+      "bookingId": "bk_1795821195139",
       "hotelId": "hotel_1795798474423",
-      "customerId": "user_1795798348954",
+      "customerId": "user_1795821194888",
       "roomCharges": 17000,
       "gst": 2040,
       "serviceTax": 850,
@@ -133,9 +206,26 @@
       "totalAmount": 19390,
       "paymentMethod": "Credit Card",
       "paymentStatus": "paid",
-      "transactionId": "TXN-235382732",
-      "paidAt": "2026-11-27T16:59:05.935Z",
-      "createdAt": "2026-11-27T16:59:05.935Z"
+      "transactionId": "TXN-948514544",
+      "paidAt": "2026-11-27T23:13:15.139Z",
+      "createdAt": "2026-11-27T23:13:15.139Z"
+    },
+    {
+      "_id": "bill_1795821195143",
+      "invoiceNumber": "INV-2026-7195",
+      "bookingId": "bk_1795821195143",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795821195013",
+      "roomCharges": 48000,
+      "gst": 5760,
+      "serviceTax": 2400,
+      "discount": 500,
+      "totalAmount": 55660,
+      "paymentMethod": "UPI",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-670436639",
+      "paidAt": "2026-11-27T23:13:15.143Z",
+      "createdAt": "2026-11-27T23:13:15.143Z"
     }
   ],
   "salaries": [

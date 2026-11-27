@@ -56,25 +56,19 @@ export default function ExploreHotels() {
         setHotels(hotelsRes.data.data);
       }
       let serverRooms = roomsRes.data?.data || [];
-      try {
-        const local = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
-        if (Array.isArray(local) && local.length > 0) {
-          const serverMap = new Map(serverRooms.map(r => [String(r._id), r]));
-          const updatedLocal = local.map(lr => {
-            const sr = serverMap.get(String(lr._id));
-            return sr ? { ...lr, status: sr.status, activeBooking: sr.activeBooking } : lr;
-          });
-          localStorage.setItem('hotel_local_rooms', JSON.stringify(updatedLocal));
-
-          const idSet = new Set(serverRooms.map(r => String(r._id)));
-          local.forEach(lr => {
-            if (!idSet.has(String(lr._id))) {
-              serverRooms.push(lr);
-            }
-          });
-        }
-      } catch (e) {}
-      setRooms(serverRooms);
+      if (serverRooms.length > 0) {
+        setRooms(serverRooms);
+        try {
+          localStorage.setItem('hotel_local_rooms', JSON.stringify(serverRooms));
+        } catch (e) {}
+      } else {
+        try {
+          const local = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+          if (Array.isArray(local) && local.length > 0) {
+            setRooms(local);
+          }
+        } catch (e) {}
+      }
     } catch (err) {
       console.error('Failed to load explore data:', err);
       try {
@@ -146,6 +140,22 @@ export default function ExploreHotels() {
         setBookingSuccess(true);
         setGeneratedBill(res.data.data.bill);
 
+        // Immediately update room status to 'booked' in state
+        setRooms(prev => prev.map(r => 
+          (r._id === selectedRoom._id || String(r._id) === String(selectedRoom._id))
+            ? { 
+                ...r, 
+                status: 'booked', 
+                activeBooking: { 
+                  checkInDate, 
+                  checkOutDate, 
+                  guestName: user?.name,
+                  bookingNumber: res.data.data.booking?.bookingNumber || 'BK-CONFIRMED'
+                } 
+              }
+            : r
+        ));
+
         // Update local room status to booked immediately
         try {
           const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
@@ -166,7 +176,7 @@ export default function ExploreHotels() {
           });
         } catch (e) {}
 
-        // Refresh rooms to show newly booked state
+        // Refresh rooms to show newly booked state from server
         fetchData();
       }
     } catch (err) {
