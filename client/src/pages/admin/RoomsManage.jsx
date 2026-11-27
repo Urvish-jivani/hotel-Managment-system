@@ -44,10 +44,27 @@ export default function RoomsManage() {
       const hotelId = user?.hotelId || '';
       const res = await api.get(`/rooms?hotelId=${hotelId}`);
       if (res.data.success) {
-        setRooms(res.data.data);
+        let serverRooms = res.data.data || [];
+        // Ensure local persisted rooms are merged so zero rooms are ever lost
+        try {
+          const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+          if (localStored.length > 0) {
+            const serverIds = new Set(serverRooms.map(r => String(r._id)));
+            localStored.forEach(lr => {
+              if (!serverIds.has(String(lr._id))) {
+                serverRooms.push(lr);
+              }
+            });
+          }
+        } catch (e) {}
+        setRooms(serverRooms);
       }
     } catch (err) {
       console.error('Failed to load rooms:', err);
+      try {
+        const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+        if (localStored.length > 0) setRooms(localStored);
+      } catch (e) {}
     } finally {
       setLoading(false);
     }
@@ -84,7 +101,7 @@ export default function RoomsManage() {
       capacity: room.capacity,
       bedType: room.bedType,
       sizeSqFt: room.sizeSqFt || 400,
-      status: room.status,
+      status: room.status || 'available',
       description: room.description || '',
       image: room.images?.[0] || ''
     });
@@ -94,12 +111,14 @@ export default function RoomsManage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const targetHotelId = user?.hotelId || 'hotel_1795798474423';
       const payload = {
         ...formData,
-        hotelId: user?.hotelId,
+        hotelId: targetHotelId,
         pricePerNight: Number(formData.pricePerNight),
         floor: Number(formData.floor),
         capacity: Number(formData.capacity),
+        status: formData.status || 'available',
         images: formData.image ? [formData.image] : undefined
       };
 
@@ -107,11 +126,22 @@ export default function RoomsManage() {
         const res = await api.put(`/rooms/${editRoom._id}`, payload);
         if (res.data.success) {
           setMessage({ text: 'Room details updated successfully!', type: 'success' });
+          try {
+            const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+            const updated = localStored.map(r => r._id === editRoom._id ? { ...r, ...payload, ...res.data.data } : r);
+            localStorage.setItem('hotel_local_rooms', JSON.stringify(updated));
+          } catch (e) {}
         }
       } else {
         const res = await api.post('/rooms', payload);
         if (res.data.success) {
           setMessage({ text: 'New Room created and added to inventory!', type: 'success' });
+          const newRoom = res.data.data || { _id: 'room_' + Date.now(), ...payload };
+          try {
+            const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+            localStored.push(newRoom);
+            localStorage.setItem('hotel_local_rooms', JSON.stringify(localStored));
+          } catch (e) {}
         }
       }
       setModalOpen(false);
@@ -128,6 +158,11 @@ export default function RoomsManage() {
         const res = await api.delete(`/rooms/${id}`);
         if (res.data.success) {
           setRooms(prev => prev.filter(r => r._id !== id));
+          try {
+            const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+            const updated = localStored.filter(r => r._id !== id && String(r._id) !== String(id));
+            localStorage.setItem('hotel_local_rooms', JSON.stringify(updated));
+          } catch (e) {}
           setMessage({ text: `Room #${roomNum} deleted!`, type: 'success' });
           fetchRooms();
           setTimeout(() => setMessage({ text: '', type: '' }), 4000);
@@ -245,9 +280,9 @@ export default function RoomsManage() {
                     {room.description || `${room.bedType} with luxury attached bath and modern comfort.`}
                   </p>
 
-                  {room.activeBooking && room.status === 'booked' && (
+                  {room.status === 'booked' && (
                     <div className="mt-3 p-2 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-800">
-                      <span className="font-bold">Occupied:</span> {room.activeBooking.guestName} (Check-out: {new Date(room.activeBooking.checkOutDate).toLocaleDateString()})
+                      <span className="font-bold">Booked / Occupied:</span> {room.activeBooking?.guestName ? `${room.activeBooking.guestName} (Check-out: ${new Date(room.activeBooking.checkOutDate).toLocaleDateString()})` : 'Reserved'}
                     </div>
                   )}
 

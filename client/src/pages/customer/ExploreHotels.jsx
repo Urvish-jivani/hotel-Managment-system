@@ -55,11 +55,27 @@ export default function ExploreHotels() {
       if (hotelsRes.data.success) {
         setHotels(hotelsRes.data.data);
       }
-      if (roomsRes.data.success) {
-        setRooms(roomsRes.data.data);
-      }
+      let serverRooms = roomsRes.data?.data || [];
+      try {
+        const local = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+        if (Array.isArray(local) && local.length > 0) {
+          const idSet = new Set(serverRooms.map(r => String(r._id)));
+          local.forEach(lr => {
+            if (!idSet.has(String(lr._id))) {
+              serverRooms.push(lr);
+            }
+          });
+        }
+      } catch (e) {}
+      setRooms(serverRooms);
     } catch (err) {
       console.error('Failed to load explore data:', err);
+      try {
+        const local = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+        if (Array.isArray(local) && local.length > 0) {
+          setRooms(local);
+        }
+      } catch (e) {}
     } finally {
       setLoading(false);
     }
@@ -122,6 +138,17 @@ export default function ExploreHotels() {
       if (res.data.success) {
         setBookingSuccess(true);
         setGeneratedBill(res.data.data.bill);
+
+        // Update local room status to booked immediately
+        try {
+          const localStored = JSON.parse(localStorage.getItem('hotel_local_rooms') || '[]');
+          const updated = localStored.map(r => 
+            (r._id === selectedRoom._id || String(r._id) === String(selectedRoom._id))
+              ? { ...r, status: 'booked', activeBooking: { checkInDate, checkOutDate } }
+              : r
+          );
+          localStorage.setItem('hotel_local_rooms', JSON.stringify(updated));
+        } catch (e) {}
 
         // Confetti celebration
         try {
@@ -232,9 +259,9 @@ export default function ExploreHotels() {
                     Room #{room.roomNumber}
                   </div>
                   <div className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${
-                    isAvailable ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
+                    isAvailable ? 'bg-emerald-500 text-white' : (room.status === 'booked' ? 'bg-rose-500 text-white' : 'bg-amber-500 text-white')
                   }`}>
-                    {isAvailable ? 'Available Now' : 'Occupied'}
+                    {isAvailable ? 'Available Now' : (room.status === 'booked' ? 'Booked' : (room.status === 'cleaning' ? 'Cleaning' : 'Occupied'))}
                   </div>
                 </div>
 
@@ -281,13 +308,13 @@ export default function ExploreHotels() {
                 ) : (
                   <button
                     disabled
-                    className="px-4 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-semibold cursor-not-allowed"
+                    className="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold cursor-not-allowed"
                   >
                     {room.status === 'cleaning' 
                       ? 'Housekeeping in Progress' 
                       : (room.activeBooking?.checkOutDate 
-                          ? `Occupied until ${new Date(room.activeBooking.checkOutDate).toLocaleDateString()}` 
-                          : 'Occupied')}
+                          ? `Booked (until ${new Date(room.activeBooking.checkOutDate).toLocaleDateString()})` 
+                          : 'Booked')}
                   </button>
                 )}
               </div>

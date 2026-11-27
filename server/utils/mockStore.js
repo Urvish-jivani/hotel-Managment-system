@@ -394,19 +394,6 @@ class PersistentStore {
     const now = new Date();
     let changed = false;
 
-    // Check each room: if it has no active confirmed/checked_in booking, set status to available
-    this.rooms.forEach(room => {
-      const hasActiveStay = this.bookings.some(b => 
-        (b.roomId === room._id || String(b.roomId) === String(room._id)) &&
-        (b.status === 'confirmed' || b.status === 'checked_in') &&
-        now < new Date(b.checkOutDate)
-      );
-      if (!hasActiveStay && room.status === 'booked') {
-        room.status = 'available';
-        changed = true;
-      }
-    });
-
     this.bookings.forEach(b => {
       const room = this.rooms.find(r => r._id === b.roomId || String(r._id) === String(b.roomId));
       if (!room) return;
@@ -419,8 +406,8 @@ class PersistentStore {
         b.status = 'checked_out';
         if (room.status === 'booked') {
           room.status = 'cleaning';
+          changed = true;
         }
-        changed = true;
       } else if ((b.status === 'confirmed' || b.status === 'checked_in') && !isPastCheckout) {
         // Guest stay is active -> room MUST be booked and occupied
         if (room.status !== 'booked') {
@@ -452,9 +439,13 @@ class PersistentStore {
         new Date(b.checkOutDate) > now
       );
 
+      // Status is booked if there is an active reservation, otherwise respect room status
+      const effectiveStatus = activeBooking ? 'booked' : (room.status || 'available');
+
       return {
         ...room,
-        hotelName: hotel ? hotel.name : 'Hotel',
+        status: effectiveStatus,
+        hotelName: hotel ? hotel.name : 'Royal dine',
         activeBooking: activeBooking ? {
           bookingNumber: activeBooking.bookingNumber,
           guestName: activeBooking.guestName,
@@ -471,7 +462,7 @@ class PersistentStore {
   }
 
   addRoom(roomData) {
-    const _id = 'room_' + Date.now();
+    const _id = roomData._id ? String(roomData._id) : ('room_' + Date.now());
     const newRoom = {
       _id,
       status: roomData.status || 'available',
@@ -480,7 +471,7 @@ class PersistentStore {
       ],
       amenities: roomData.amenities || ['Wi-Fi', 'AC', 'TV', 'Attached Bath'],
       ...roomData,
-      createdAt: new Date()
+      createdAt: roomData.createdAt || new Date()
     };
     this.rooms.push(newRoom);
     this.saveToDisk();

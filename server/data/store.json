@@ -2,8 +2,8 @@
   "hotels": [
     {
       "_id": "hotel_1795798474423",
-      "monthlyRevenue": 1316340,
-      "totalRevenue": 7316340,
+      "monthlyRevenue": 1349185,
+      "totalRevenue": 7349185,
       "totalRooms": 0,
       "status": "active",
       "images": [
@@ -102,6 +102,20 @@
       "sizeSqFt": 450,
       "description": "Lavish contemporary room equipped with ultra-comfort bed and garden view.",
       "createdAt": "2026-11-27T16:58:33.729Z"
+    },
+    {
+      "_id": "room_1795817488101",
+      "status": "available",
+      "hotelId": "hotel_1795798474423",
+      "roomNumber": "202",
+      "type": "Executive Suite",
+      "pricePerNight": 12000,
+      "floor": 2,
+      "capacity": 3,
+      "bedType": "King Bed",
+      "sizeSqFt": 550,
+      "description": "Luxury executive suite with sea view",
+      "createdAt": "2026-11-27T22:11:28.101Z"
     }
   ],
   "bookings": [],
@@ -122,6 +136,74 @@
       "transactionId": "TXN-235382732",
       "paidAt": "2026-11-27T16:59:05.935Z",
       "createdAt": "2026-11-27T16:59:05.935Z"
+    },
+    {
+      "_id": "bill_1795816718999",
+      "invoiceNumber": "INV-2026-1224",
+      "bookingId": "bk_1795816718999",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795798348954",
+      "roomCharges": 17000,
+      "gst": 2040,
+      "serviceTax": 850,
+      "discount": 500,
+      "totalAmount": 19390,
+      "paymentMethod": "Credit Card",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-783760652",
+      "paidAt": "2026-11-27T21:58:38.999Z",
+      "createdAt": "2026-11-27T21:58:38.999Z"
+    },
+    {
+      "_id": "bill_1795816934015",
+      "invoiceNumber": "INV-2026-5359",
+      "bookingId": "bk_1795816934015",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795798348954",
+      "roomCharges": 17000,
+      "gst": 2040,
+      "serviceTax": 850,
+      "discount": 500,
+      "totalAmount": 19390,
+      "paymentMethod": "Credit Card",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-732597878",
+      "paidAt": "2026-11-27T22:02:14.015Z",
+      "createdAt": "2026-11-27T22:02:14.015Z"
+    },
+    {
+      "_id": "bill_1795816943145",
+      "invoiceNumber": "INV-2026-1204",
+      "bookingId": "bk_1795816943145",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795798348954",
+      "roomCharges": 17000,
+      "gst": 2040,
+      "serviceTax": 850,
+      "discount": 500,
+      "totalAmount": 19390,
+      "paymentMethod": "UPI",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-486692205",
+      "paidAt": "2026-11-27T22:02:23.145Z",
+      "createdAt": "2026-11-27T22:02:23.145Z"
+    },
+    {
+      "_id": "bill_1795818393912",
+      "invoiceNumber": "INV-2026-3060",
+      "bookingId": "bk_1795818393912",
+      "hotelId": "hotel_1795798474423",
+      "customerId": "user_1795798348954",
+      "roomCharges": 28500,
+      "gst": 3420,
+      "serviceTax": 1425,
+      "discount": 500,
+      "totalAmount": 32845,
+      "paymentMethod": "Credit Card",
+      "paymentStatus": "paid",
+      "transactionId": "TXN-743835996",
+      "paidAt": "2026-11-27T22:26:33.912Z",
+      "createdAt": "2026-11-27T22:26:33.912Z"
     }
   ],
   "salaries": [

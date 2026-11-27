@@ -246,7 +246,7 @@ export default function AdminsManage() {
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Prashant Yadav"
+              placeholder="e.g. Meet Patel"
               className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
             />
           </div>
@@ -260,7 +260,7 @@ export default function AdminsManage() {
               required
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="prashant.yadav@hotel.com"
+              placeholder="e.g. meetpatel@gmail.com"
               className="w-full text-xs py-2 px-3 rounded-xl border border-slate-300"
             />
           </div>

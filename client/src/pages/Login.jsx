@@ -119,7 +119,7 @@ export default function Login() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. prashant@hotel.com or Prashant Yadav"
+                  placeholder="e.g. meetpatel@gmail.com or Meet Patel"
                   className="block w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white"
                 />
               </div>

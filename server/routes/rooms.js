@@ -14,59 +14,73 @@ router.get('/', async (req, res) => {
     const { hotelId, status, type } = req.query;
     const now = new Date();
 
+    let mongoRooms = [];
+
     if (getIsConnected()) {
-      // 1. Auto-transition bookings that reached checkout date into 'checked_out' & room into 'cleaning'
-      const expiredBookings = await Booking.find({
-        status: { $in: ['confirmed', 'checked_in'] },
-        checkOutDate: { $lte: now }
-      });
+      try {
+        // 1. Auto-transition bookings that reached checkout date into 'checked_out' & room into 'cleaning'
+        const expiredBookings = await Booking.find({
+          status: { $in: ['confirmed', 'checked_in'] },
+          checkOutDate: { $lte: now }
+        });
 
-      for (const eb of expiredBookings) {
-        eb.status = 'checked_out';
-        await eb.save();
-        await Room.findByIdAndUpdate(eb.roomId, { status: 'cleaning' });
-      }
-
-      // 2. Query rooms
-      let query = {};
-      if (hotelId) query.hotelId = hotelId;
-      if (status) query.status = status;
-      if (type) query.type = type;
-
-      const rooms = await Room.find(query).populate('hotelId', 'name city address starRating');
-
-      // 3. Find active bookings currently residing (now < checkOutDate)
-      const activeBookings = await Booking.find({
-        status: { $in: ['confirmed', 'checked_in'] },
-        checkOutDate: { $gt: now }
-      });
-
-      const enrichedRooms = rooms.map(room => {
-        const ab = activeBookings.find(b => String(b.roomId) === String(room._id));
-        const roomObj = room.toObject();
-        if (ab) {
-          roomObj.activeBooking = {
-            bookingNumber: ab.bookingNumber,
-            guestName: ab.guestName,
-            checkInDate: ab.checkInDate,
-            checkOutDate: ab.checkOutDate,
-            totalNights: ab.totalNights
-          };
-          if (roomObj.status !== 'booked') {
-            roomObj.status = 'booked';
+        for (const eb of expiredBookings) {
+          eb.status = 'checked_out';
+          await eb.save();
+          if (mongoose.Types.ObjectId.isValid(eb.roomId)) {
+            await Room.findByIdAndUpdate(eb.roomId, { status: 'cleaning' });
           }
         }
-        return roomObj;
-      });
 
-      res.json({ success: true, count: enrichedRooms.length, data: enrichedRooms });
-    } else {
-      mockStore.syncRoomStatuses();
-      let rooms = mockStore.getRooms(hotelId);
-      if (status) rooms = rooms.filter(r => r.status === status);
-      if (type) rooms = rooms.filter(r => r.type === type);
-      res.json({ success: true, count: rooms.length, data: rooms });
+        // 2. Query rooms safely
+        let query = {};
+        if (hotelId && mongoose.Types.ObjectId.isValid(hotelId)) {
+          query.hotelId = hotelId;
+        }
+        if (status) query.status = status;
+        if (type) query.type = type;
+
+        const foundRooms = await Room.find(query).populate('hotelId', 'name city address starRating');
+
+        // 3. Find active bookings currently residing (now < checkOutDate)
+        const activeBookings = await Booking.find({
+          status: { $in: ['confirmed', 'checked_in'] },
+          checkOutDate: { $gt: now }
+        });
+
+        mongoRooms = foundRooms.map(room => {
+          const ab = activeBookings.find(b => String(b.roomId) === String(room._id));
+          const roomObj = room.toObject();
+          if (ab) {
+            roomObj.activeBooking = {
+              bookingNumber: ab.bookingNumber,
+              guestName: ab.guestName,
+              checkInDate: ab.checkInDate,
+              checkOutDate: ab.checkOutDate,
+              totalNights: ab.totalNights
+            };
+            roomObj.status = 'booked';
+          }
+          return roomObj;
+        });
+      } catch (err) {
+        console.warn('Mongo rooms query fallback:', err.message);
+      }
     }
+
+    // Always fetch persistent mockStore rooms and sync statuses
+    mockStore.syncRoomStatuses();
+    let mockRooms = mockStore.getRooms(hotelId);
+    if (status) mockRooms = mockRooms.filter(r => r.status === status);
+    if (type) mockRooms = mockRooms.filter(r => r.type === type);
+
+    // Merge rooms by ID ensuring zero lost rooms
+    const roomMap = new Map();
+    mockRooms.forEach(r => roomMap.set(String(r._id), r));
+    mongoRooms.forEach(r => roomMap.set(String(r._id), r));
+
+    const finalRooms = Array.from(roomMap.values());
+    res.json({ success: true, count: finalRooms.length, data: finalRooms });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -137,47 +151,55 @@ router.get('/:id', async (req, res) => {
 // @desc    Add new room (Admin / Super Admin)
 router.post('/', protect, authorize('admin', 'superadmin'), async (req, res) => {
   try {
-    const { hotelId, roomNumber, type, pricePerNight, floor, capacity, bedType, sizeSqFt, amenities, description, images } = req.body;
+    const { hotelId, roomNumber, type, pricePerNight, floor, capacity, bedType, sizeSqFt, amenities, description, images, status } = req.body;
 
-    const assignedHotelId = req.user.role === 'admin' ? (req.user.hotelId || hotelId) : hotelId;
+    // Resolve assigned hotel ID safely, fallback to Royal dine
+    const assignedHotelId = (req.user.role === 'admin' && req.user.hotelId) ||
+      hotelId ||
+      (mockStore.hotels[0]?._id) ||
+      'hotel_1795798474423';
 
-    if (!roomNumber || !pricePerNight || !assignedHotelId) {
-      return res.status(400).json({ success: false, message: 'Please provide room number, hotel ID, and price' });
+    if (!roomNumber || !pricePerNight) {
+      return res.status(400).json({ success: false, message: 'Please provide room number and price per night' });
     }
 
-    if (getIsConnected()) {
-      const room = await Room.create({
-        hotelId: assignedHotelId,
-        roomNumber,
-        type: type || 'Deluxe',
-        pricePerNight: Number(pricePerNight),
-        floor: Number(floor) || 1,
-        capacity: Number(capacity) || 2,
-        bedType: bedType || 'King Bed',
-        sizeSqFt: Number(sizeSqFt) || 400,
-        amenities: amenities || ['Wi-Fi', 'Air Conditioning', '4K TV', 'Attached Luxury Bath'],
-        description,
-        images: images && images.length ? images : [
-          'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80'
-        ]
-      });
-      res.status(201).json({ success: true, message: 'Room added successfully!', data: room });
-    } else {
-      const room = mockStore.addRoom({
-        hotelId: assignedHotelId,
-        roomNumber,
-        type: type || 'Deluxe',
-        pricePerNight: Number(pricePerNight),
-        floor: Number(floor) || 1,
-        capacity: Number(capacity) || 2,
-        bedType: bedType || 'King Bed',
-        sizeSqFt: Number(sizeSqFt) || 400,
-        amenities,
-        description,
-        images
-      });
-      res.status(201).json({ success: true, message: 'Room added successfully!', data: room });
+    const roomPayload = {
+      hotelId: assignedHotelId,
+      roomNumber: String(roomNumber).trim(),
+      type: type || 'Deluxe',
+      pricePerNight: Number(pricePerNight),
+      floor: Number(floor) || 1,
+      capacity: Number(capacity) || 2,
+      bedType: bedType || 'King Bed',
+      sizeSqFt: Number(sizeSqFt) || 400,
+      status: status || 'available',
+      amenities: amenities || ['Wi-Fi', 'Air Conditioning', '4K TV', 'Attached Luxury Bath'],
+      description: description || '',
+      images: images && images.length ? images : [
+        'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80'
+      ]
+    };
+
+    let createdRoom = null;
+
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(assignedHotelId)) {
+      try {
+        createdRoom = await Room.create(roomPayload);
+      } catch (mongoErr) {
+        console.warn('Mongo Room.create error:', mongoErr.message);
+      }
     }
+
+    // Always persist into mockStore
+    if (createdRoom && createdRoom._id) {
+      roomPayload._id = String(createdRoom._id);
+    }
+    const mockRoom = mockStore.addRoom(roomPayload);
+    if (!createdRoom) {
+      createdRoom = mockRoom;
+    }
+
+    res.status(201).json({ success: true, message: 'Room added successfully!', data: createdRoom });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -194,26 +216,32 @@ router.put('/:id', protect, authorize('admin', 'superadmin', 'staff'), async (re
     let activeBooking = null;
     let currentRoom = null;
 
-    if (getIsConnected()) {
-      currentRoom = await Room.findById(roomId);
-      if (!currentRoom) return res.status(404).json({ success: false, message: 'Room not found' });
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(roomId)) {
+      try {
+        currentRoom = await Room.findById(roomId);
+        if (currentRoom) {
+          activeBooking = await Booking.findOne({
+            roomId,
+            status: { $in: ['confirmed', 'checked_in'] },
+            checkOutDate: { $gt: now }
+          });
+        }
+      } catch (e) {}
+    }
 
-      activeBooking = await Booking.findOne({
-        roomId,
-        status: { $in: ['confirmed', 'checked_in'] },
-        checkOutDate: { $gt: now }
-      });
-    } else {
+    if (!currentRoom) {
       mockStore.syncRoomStatuses();
       currentRoom = mockStore.getRoomById(roomId);
-      if (!currentRoom) return res.status(404).json({ success: false, message: 'Room not found' });
-
-      activeBooking = mockStore.bookings.find(b => 
-        (b.roomId === roomId || String(b.roomId) === String(roomId)) &&
-        (b.status === 'confirmed' || b.status === 'checked_in') &&
-        new Date(b.checkOutDate) > now
-      );
+      if (currentRoom) {
+        activeBooking = mockStore.bookings.find(b => 
+          (b.roomId === roomId || String(b.roomId) === String(roomId)) &&
+          (b.status === 'confirmed' || b.status === 'checked_in') &&
+          new Date(b.checkOutDate) > now
+        );
+      }
     }
+
+    if (!currentRoom) return res.status(404).json({ success: false, message: 'Room not found' });
 
     // STRICT LOCKOUT: If room is currently occupied by a guest until checkout date, staff CANNOT modify it!
     if (activeBooking && req.user.role === 'staff') {
@@ -228,13 +256,19 @@ router.put('/:id', protect, authorize('admin', 'superadmin', 'staff'), async (re
       });
     }
 
-    if (getIsConnected()) {
-      const room = await Room.findByIdAndUpdate(roomId, req.body, { new: true });
-      res.json({ success: true, message: 'Room updated successfully!', data: room });
-    } else {
-      const room = mockStore.updateRoom(roomId, req.body);
-      res.json({ success: true, message: 'Room updated successfully!', data: room });
+    let updatedRoom = null;
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(roomId)) {
+      try {
+        updatedRoom = await Room.findByIdAndUpdate(roomId, req.body, { new: true });
+      } catch (e) {}
     }
+
+    const mockUpdated = mockStore.updateRoom(roomId, req.body);
+    if (!updatedRoom) {
+      updatedRoom = mockUpdated;
+    }
+
+    res.json({ success: true, message: 'Room updated successfully!', data: updatedRoom });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

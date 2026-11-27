@@ -87,8 +87,8 @@ export default function BookingsManage() {
         setSelectedBill({
           invoiceNumber: booking.invoiceNumber || 'INV-2026-999',
           bookingId: booking._id,
-          hotelName: booking.hotelName || 'GrandStay Hotel',
-          hotelAddress: '15 Heritage Boulevard, Diplomatic Enclave, New Delhi',
+          hotelName: booking.hotelName || 'Royal dine',
+          hotelAddress: booking.hotelCity ? `${booking.hotelCity}, India` : 'Dumas, Surat, Gujarat, India',
           customerName: booking.guestName,
           customerEmail: booking.guestEmail,
           customerPhone: booking.guestPhone,
