@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Feedback = require('../models/Feedback');
 const { getIsConnected } = require('../config/db');
 const mockStore = require('../utils/mockStore');
@@ -111,23 +112,34 @@ router.put('/:id/reply', protect, authorize('admin', 'superadmin'), async (req, 
 // @desc    Delete a review (Admin, SuperAdmin, or author Customer)
 router.delete('/:id', protect, authorize('admin', 'superadmin', 'customer'), async (req, res) => {
   try {
-    if (getIsConnected()) {
-      const feedback = await Feedback.findById(req.params.id);
-      if (!feedback) return res.status(404).json({ success: false, message: 'Feedback not found' });
-      if (req.user.role === 'customer' && String(feedback.customerId) !== String(req.user._id)) {
-        return res.status(403).json({ success: false, message: 'Not authorized to delete this feedback' });
+    const feedbackId = req.params.id;
+    let deleted = false;
+
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(feedbackId)) {
+      const feedback = await Feedback.findById(feedbackId);
+      if (feedback) {
+        if (req.user.role === 'customer' && String(feedback.customerId) !== String(req.user._id)) {
+          return res.status(403).json({ success: false, message: 'Not authorized to delete this feedback' });
+        }
+        await feedback.deleteOne();
+        deleted = true;
       }
-      await feedback.deleteOne();
-      res.json({ success: true, message: 'Feedback deleted successfully' });
-    } else {
-      const fb = mockStore.feedbacks.find(f => f._id === req.params.id || String(f._id) === String(req.params.id));
-      if (!fb) return res.status(404).json({ success: false, message: 'Feedback not found' });
-      if (req.user.role === 'customer' && String(fb.customerId) !== String(req.user._id)) {
-        return res.status(403).json({ success: false, message: 'Not authorized to delete this feedback' });
-      }
-      mockStore.deleteFeedback(req.params.id);
-      res.json({ success: true, message: 'Feedback deleted successfully' });
     }
+
+    const mockFb = mockStore.feedbacks.find(f => f._id === feedbackId || String(f._id) === String(feedbackId));
+    if (mockFb) {
+      if (req.user.role === 'customer' && String(mockFb.customerId) !== String(req.user._id)) {
+        return res.status(403).json({ success: false, message: 'Not authorized to delete this feedback' });
+      }
+      mockStore.deleteFeedback(feedbackId);
+      deleted = true;
+    }
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Feedback not found' });
+    }
+
+    res.json({ success: true, message: 'Feedback deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

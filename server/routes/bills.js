@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Bill = require('../models/Bill');
 const { getIsConnected } = require('../config/db');
 const mockStore = require('../utils/mockStore');
@@ -74,29 +75,34 @@ router.get('/:id', protect, async (req, res) => {
 // @desc    Delete a billing invoice (Admin, SuperAdmin)
 router.delete('/:id', protect, authorize('admin', 'superadmin'), async (req, res) => {
   try {
-    if (getIsConnected()) {
-      const bill = await Bill.findById(req.params.id);
-      if (!bill) return res.status(404).json({ success: false, message: 'Billing invoice not found' });
+    const billId = req.params.id;
+    let deleted = false;
 
-      // Admin can only delete bills for their hotel
-      if (req.user.role === 'admin' && String(bill.hotelId) !== String(req.user.hotelId)) {
-        return res.status(403).json({ success: false, message: 'Not authorized to delete invoices from other hotels' });
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(billId)) {
+      const bill = await Bill.findById(billId);
+      if (bill) {
+        if (req.user.role === 'admin' && String(bill.hotelId) !== String(req.user.hotelId)) {
+          return res.status(403).json({ success: false, message: 'Not authorized to delete invoices from other hotels' });
+        }
+        await bill.deleteOne();
+        deleted = true;
       }
-
-      await bill.deleteOne();
-      res.json({ success: true, message: 'Billing invoice deleted successfully' });
-    } else {
-      const bill = mockStore.bills.find(b => b._id === req.params.id || b.invoiceNumber === req.params.id);
-      if (!bill) return res.status(404).json({ success: false, message: 'Billing invoice not found' });
-
-      // Admin can only delete bills for their hotel
-      if (req.user.role === 'admin' && String(bill.hotelId) !== String(req.user.hotelId)) {
-        return res.status(403).json({ success: false, message: 'Not authorized to delete invoices from other hotels' });
-      }
-
-      mockStore.deleteBill(req.params.id);
-      res.json({ success: true, message: 'Billing invoice deleted successfully' });
     }
+
+    const mockBill = mockStore.bills.find(b => b._id === billId || b.invoiceNumber === billId);
+    if (mockBill) {
+      if (req.user.role === 'admin' && String(mockBill.hotelId) !== String(req.user.hotelId)) {
+        return res.status(403).json({ success: false, message: 'Not authorized to delete invoices from other hotels' });
+      }
+      mockStore.deleteBill(billId);
+      deleted = true;
+    }
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Billing invoice not found' });
+    }
+
+    res.json({ success: true, message: 'Billing invoice deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

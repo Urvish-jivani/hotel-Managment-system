@@ -196,8 +196,8 @@ router.post('/register', async (req, res) => {
 // @desc    Unified Login for Super Admin, Admin, Staff, and Customer (supports email, username/full name, or user ID)
 router.post('/login', async (req, res) => {
   try {
-    const { email, password, username, identifier } = req.body;
-    const loginIdentifier = (email || username || identifier || '').trim();
+    const { email, password, username, identifier, loginIdentifier: bodyIdentifier } = req.body;
+    const loginIdentifier = (email || username || identifier || bodyIdentifier || '').trim();
 
     if (!loginIdentifier || !password) {
       return res.status(400).json({ success: false, message: 'Please provide email or username, and password' });

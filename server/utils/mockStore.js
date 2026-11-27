@@ -56,101 +56,25 @@ class PersistentStore {
 
     this.hotels = [
       {
-        _id: 'hotel_101',
-        name: 'Grand Royal Palace Resort & Spa',
-        code: 'GRP-DEL',
-        tagline: 'Seven-star Heritage Luxury Experience',
-        description: 'Immerse yourself in regal magnificence with world-class dining, private pools, royal suites, and personalized butler hospitality.',
-        address: '15 Heritage Boulevard, Diplomatic Enclave',
-        city: 'New Delhi',
-        state: 'Delhi',
-        country: 'India',
-        zipCode: '110021',
-        starRating: 5,
-        contactEmail: 'concierge@grandroyalpalace.com',
-        contactPhone: '+91 98112 34567',
-        images: [
-          'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
-          'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
-          'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80'
-        ],
-        amenities: ['High-speed Wi-Fi', 'Infinity Pool', 'Ayurvedic Spa', '3 Fine Dining Restaurants', '24/7 Room Service', 'Helipad Access', 'Valet Parking', 'Airport Chauffeur'],
-        totalRooms: 4,
-        monthlyRevenue: 1450000,
-        totalRevenue: 18200000,
-        bankDetails: {
-          accountHolder: 'Grand Royal Palace Hospitality Pvt Ltd',
-          accountNumber: '918020038918231',
-          bankName: 'HDFC Bank',
-          ifscCode: 'HDFC0001234'
-        },
-        adminId: 'user_admin_1',
-        status: 'active',
-        createdAt: new Date('2025-01-10')
-      },
-      {
-        _id: 'hotel_102',
-        name: 'Ocean Azure Beachfront Resort',
-        code: 'OAB-GOA',
-        tagline: 'Private White Sands & Horizon Sunsets',
-        description: 'Wake up to the sounds of waves. Featuring private sea-facing balconies, watersports, infinity beach club, and fresh coastal seafood.',
-        address: 'Calangute Oceanfront Way, Candolim Beach',
-        city: 'Goa',
-        state: 'Goa',
-        country: 'India',
-        zipCode: '403515',
-        starRating: 5,
-        contactEmail: 'stay@oceanazuregoa.com',
-        contactPhone: '+91 98221 88765',
-        images: [
-          'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80',
-          'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80'
-        ],
-        amenities: ['Private Beach Access', 'Beachfront Bar', 'Water Sports', 'Sunset Deck', 'Free Breakfast Buffet', 'High-speed Wi-Fi', 'Outdoor Jacuzzi'],
-        totalRooms: 2,
-        monthlyRevenue: 1120000,
-        totalRevenue: 13900000,
-        bankDetails: {
-          accountHolder: 'Ocean Azure Resorts LLP',
-          accountNumber: '50200029384918',
-          bankName: 'ICICI Bank',
-          ifscCode: 'ICIC0005521'
-        },
-        adminId: 'user_admin_2',
-        status: 'active',
-        createdAt: new Date('2025-02-15')
-      },
-      {
-        _id: 'hotel_103',
-        name: 'The Highland Pine Valley Resort',
-        code: 'HPV-MAN',
-        tagline: 'Serene Himalayan Pine Forest Escape',
-        description: 'Nestled between snowcapped peaks and dense cedar forests with warm fireplaces, heated indoor pools, and mountain treks.',
-        address: 'Circuit House Road, Old Manali',
-        city: 'Manali',
-        state: 'Himachal Pradesh',
-        country: 'India',
-        zipCode: '175131',
-        starRating: 4,
-        contactEmail: 'retreat@highlandpine.com',
-        contactPhone: '+91 98170 44221',
-        images: [
-          'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
-          'https://images.unsplash.com/photo-1549294413-26f195200c16?auto=format&fit=crop&w=1200&q=80'
-        ],
-        amenities: ['Snow View Balconies', 'Heated Suites', 'Bonfire & BBQ', 'Hot Spring Spa', 'Game Lounge', 'Free Wi-Fi', 'Trekking Guide'],
+        _id: 'hotel_1795798474423',
+        monthlyRevenue: 1258170,
+        totalRevenue: 7258170,
         totalRooms: 1,
-        monthlyRevenue: 780000,
-        totalRevenue: 9400000,
-        bankDetails: {
-          accountHolder: 'Highland Escapes Pvt Ltd',
-          accountNumber: '001201509923',
-          bankName: 'State Bank of India',
-          ifscCode: 'SBIN0002134'
-        },
-        adminId: 'user_admin_3',
         status: 'active',
-        createdAt: new Date('2025-03-01')
+        images: [
+          'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80'
+        ],
+        amenities: ['Free WiFi', 'Swimming Pool', 'Room Service', 'Air Conditioning'],
+        name: 'Royal dine',
+        code: 'H-205',
+        city: 'surat',
+        address: 'dumas surat',
+        starRating: 5,
+        contactEmail: 'royaldine@gmail.com',
+        contactPhone: '9988776644',
+        description: 'Luxury destination in Surat with authentic hospitality, dining, and suites.',
+        createdAt: new Date('2026-11-27T16:54:34.423Z'),
+        adminId: 'user_1795798474506'
       }
     ];
 
@@ -167,224 +91,125 @@ class PersistentStore {
         createdAt: new Date('2024-01-01')
       },
       {
-        _id: 'user_admin_1',
-        name: 'Rajesh Sharma (Admin - Grand Royal)',
-        email: 'admin@hotel.com',
+        _id: 'user_1795798474506',
+        name: 'meet patel',
+        email: 'meetpatel@gmail.com',
         password: defaultPasswordHash,
         role: 'admin',
-        hotelId: 'hotel_101',
-        phone: '+91 98112 00002',
-        address: 'Staff Quarters A, Grand Royal Palace, New Delhi',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-02-01')
+        hotelId: 'hotel_1795798474423',
+        phone: '9988776644',
+        department: 'Hotel Administration',
+        designation: 'General Manager',
+        salary: 0,
+        address: 'dumas surat',
+        dutyStatus: 'on_duty',
+        createdAt: new Date('2026-11-27T16:54:34.506Z')
       },
       {
-        _id: 'user_admin_prashant',
-        name: 'Prashant Yadav (Hotel Admin)',
-        email: 'prashant@hotel.com',
-        password: defaultPasswordHash,
-        role: 'admin',
-        hotelId: 'hotel_101',
-        phone: '+91 98990 00000',
-        address: 'Executive Suites, Grand Royal Palace',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-02-05')
-      },
-      {
-        _id: 'user_admin_2',
-        name: 'Priya Fernandes (Admin - Ocean Azure)',
-        email: 'admin.goa@hotel.com',
-        password: defaultPasswordHash,
-        role: 'admin',
-        hotelId: 'hotel_102',
-        phone: '+91 98221 00003',
-        address: 'Beach Villa 4, Candolim, Goa',
-        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-03-01')
-      },
-      {
-        _id: 'user_admin_3',
-        name: 'Vikram Thakur (Admin - Highland)',
-        email: 'admin.manali@hotel.com',
-        password: defaultPasswordHash,
-        role: 'admin',
-        hotelId: 'hotel_103',
-        phone: '+91 98170 00004',
-        address: 'Pine View Lane, Old Manali',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-03-10')
-      },
-      {
-        _id: 'user_staff_1',
-        name: 'Sunita Verma (Front Desk Lead)',
-        email: 'staff@hotel.com',
+        _id: 'user_1795803033930',
+        name: 'prit shah',
+        email: 'pritshah@gmail.com',
         password: defaultPasswordHash,
         role: 'staff',
-        hotelId: 'hotel_101',
-        phone: '+91 98765 43210',
-        department: 'Front Desk & Guest Services',
-        designation: 'Senior Front Desk Officer',
-        salary: 45000,
+        hotelId: 'hotel_1795798474423',
+        phone: '88997766',
+        department: 'Front Desk',
+        designation: 'Front Desk Officer',
+        salary: 35000,
+        address: 'surat',
         dutyStatus: 'on_duty',
-        address: 'Sector 22, Rohini, New Delhi',
-        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-04-01')
+        createdAt: new Date('2026-11-27T18:10:33.930Z')
       },
       {
-        _id: 'user_staff_2',
-        name: 'Amit Patel (Head of Housekeeping)',
-        email: 'staff.amit@hotel.com',
-        password: defaultPasswordHash,
-        role: 'staff',
-        hotelId: 'hotel_101',
-        phone: '+91 98765 43211',
-        department: 'Housekeeping',
-        designation: 'Supervisor',
-        salary: 38000,
-        dutyStatus: 'on_duty',
-        address: 'Karol Bagh, New Delhi',
-        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-04-10')
-      },
-      {
-        _id: 'user_customer_1',
-        name: 'Rohan Mehta (Valued Guest)',
-        email: 'customer@hotel.com',
+        _id: 'user_1795798348954',
+        name: 'urvish jivani9988776655',
+        email: 'urvish@gmail.com',
         password: defaultPasswordHash,
         role: 'customer',
-        phone: '+91 99887 66554',
-        address: 'Bandra West, Mumbai',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-        createdAt: new Date('2024-05-01')
+        hotelId: null,
+        phone: '9988776655',
+        address: 'surat',
+        dutyStatus: 'on_duty',
+        createdAt: new Date('2026-11-27T16:52:28.954Z')
       }
     ];
 
     this.rooms = [
       {
-        _id: 'room_101',
-        hotelId: 'hotel_101',
+        _id: 'room_1795798713729',
+        hotelId: 'hotel_1795798474423',
         roomNumber: '101',
-        type: 'Presidential Suite',
-        pricePerNight: 18500,
-        floor: 1,
-        capacity: 4,
-        bedType: 'Double King',
-        sizeSqFt: 850,
-        amenities: ['Private Jacuzzi', 'Royal Balcony', '24/7 Butler Service', 'Complimentary Champagne'],
-        status: 'available',
-        images: ['https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80'],
-        description: 'Our most lavish master suite overlooking the lush palace gardens with hand-carved mahogany.'
-      },
-      {
-        _id: 'room_102',
-        hotelId: 'hotel_101',
-        roomNumber: '102',
-        type: 'Executive Suite',
-        pricePerNight: 12500,
-        floor: 1,
-        capacity: 3,
-        bedType: 'King Bed',
-        sizeSqFt: 550,
-        amenities: ['City Skyline View', 'Lounge Area', 'Nespresso Coffee Station'],
-        status: 'booked',
-        images: ['https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80'],
-        description: 'Designed for corporate executives and discerning travelers seeking quiet elegance.'
-      },
-      {
-        _id: 'room_103',
-        hotelId: 'hotel_101',
-        roomNumber: '103',
         type: 'Deluxe',
         pricePerNight: 8500,
-        floor: 2,
+        floor: 1,
         capacity: 2,
         bedType: 'King Bed',
-        sizeSqFt: 420,
-        amenities: ['Garden View', 'Soundproof Windows', 'High Speed Wi-Fi'],
+        sizeSqFt: 450,
+        amenities: ['Free WiFi', 'Room Service', 'Air Conditioning', 'Garden View'],
         status: 'available',
-        images: ['https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=80'],
-        description: 'Bright, airy, and decorated in warm soothing tones with opulent cotton linens.'
-      },
-      {
-        _id: 'room_201',
-        hotelId: 'hotel_102',
-        roomNumber: '201',
-        type: 'Executive Suite',
-        pricePerNight: 14000,
-        floor: 2,
-        capacity: 3,
-        bedType: 'King Bed',
-        sizeSqFt: 620,
-        amenities: ['180° Ocean View', 'Private Plunge Pool', 'Direct Sand Access'],
-        status: 'available',
-        images: ['https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1000&q=80'],
-        description: 'Step right out from your deck onto the powdery sand of Candolim beach.'
+        images: ['https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80'],
+        description: 'Lavish contemporary room equipped with ultra-comfort bed and garden view.',
+        createdAt: new Date('2026-11-27T16:58:33.729Z')
       }
     ];
 
-    this.bookings = [
-      {
-        _id: 'bk_1001',
-        bookingNumber: 'BK-2026-1001',
-        hotelId: 'hotel_101',
-        roomId: 'room_102',
-        customerId: 'user_customer_1',
-        checkInDate: new Date('2026-11-28'),
-        checkOutDate: new Date('2026-12-01'),
-        totalNights: 3,
-        guests: 2,
-        guestName: 'Rohan Mehta',
-        guestEmail: 'customer@hotel.com',
-        guestPhone: '+91 99887 66554',
-        specialRequests: 'Late check-in around 8 PM.',
-        pricePerNight: 12500,
-        totalAmount: 37500,
-        status: 'confirmed',
-        paymentStatus: 'paid',
-        createdAt: new Date('2026-11-20')
-      }
-    ];
+    this.bookings = [];
 
     this.bills = [
       {
-        _id: 'bill_1001',
-        invoiceNumber: 'INV-2026-1001',
-        bookingId: 'bk_1001',
-        hotelId: 'hotel_101',
-        customerId: 'user_customer_1',
-        roomCharges: 37500,
-        serviceTax: 1875,
-        gst: 4500,
-        discount: 2000,
-        totalAmount: 41875,
+        _id: 'bill_1795798745935',
+        invoiceNumber: 'INV-2026-3029',
+        bookingId: 'bk_1795798745935',
+        hotelId: 'hotel_1795798474423',
+        customerId: 'user_1795798348954',
+        roomCharges: 17000,
+        gst: 2040,
+        serviceTax: 850,
+        discount: 500,
+        totalAmount: 19390,
         paymentMethod: 'Credit Card',
         paymentStatus: 'paid',
-        transactionId: 'TXN-984210928',
-        paidAt: new Date('2026-11-20T14:32:00'),
-        createdAt: new Date('2026-11-20T14:32:00')
+        transactionId: 'TXN-235382732',
+        paidAt: new Date('2026-11-27T16:59:05.935Z'),
+        createdAt: new Date('2026-11-27T16:59:05.935Z')
       }
     ];
 
     this.salaries = [
       {
-        _id: 'sal_1001',
-        hotelId: 'hotel_101',
-        staffId: 'user_staff_1',
+        _id: 'sal_1795799095694',
+        baseSalary: 35000,
+        bonus: 2000,
+        deductions: 500,
+        netSalary: 36500,
+        status: 'paid',
+        paymentDate: new Date('2026-11-27T17:04:55.694Z'),
+        paymentMethod: 'Bank Transfer',
+        remarks: 'Monthly salary credited on time',
+        hotelId: 'hotel_1795798474423',
+        staffId: 'user_1795803033930',
         month: 'November',
         year: 2026,
-        baseSalary: 45000,
-        bonus: 5000,
-        deductions: 1200,
-        netSalary: 48800,
-        status: 'paid',
-        paymentDate: new Date('2026-11-25'),
-        paymentMethod: 'Bank Transfer',
-        remarks: 'Monthly salary credited',
-        createdAt: new Date('2026-11-25')
+        createdAt: new Date('2026-11-27T17:04:55.694Z')
       }
     ];
 
-    this.feedbacks = [];
+    this.feedbacks = [
+      {
+        _id: 'fb_1795802251381',
+        rating: 5,
+        cleanlinessRating: 5,
+        staffRating: 5,
+        category: 'Staff Service',
+        reply: '',
+        hotelId: 'hotel_1795798474423',
+        customerId: 'user_1795798348954',
+        bookingId: null,
+        staffId: 'user_1795803033930',
+        comment: 'very good staff',
+        createdAt: new Date('2026-11-27T17:57:31.381Z')
+      }
+    ];
 
     this.saveToDisk();
   }

@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Room = require('../models/Room');
 const Booking = require('../models/Booking');
 const { getIsConnected } = require('../config/db');
@@ -243,15 +244,22 @@ router.put('/:id', protect, authorize('admin', 'superadmin', 'staff'), async (re
 // @desc    Delete room (Admin / Super Admin)
 router.delete('/:id', protect, authorize('admin', 'superadmin'), async (req, res) => {
   try {
-    if (getIsConnected()) {
-      const room = await Room.findByIdAndDelete(req.params.id);
-      if (!room) return res.status(404).json({ success: false, message: 'Room not found' });
-      res.json({ success: true, message: 'Room deleted successfully!' });
-    } else {
-      const room = mockStore.deleteRoom(req.params.id);
-      if (!room) return res.status(404).json({ success: false, message: 'Room not found' });
-      res.json({ success: true, message: 'Room deleted successfully!' });
+    const roomId = req.params.id;
+    let deleted = false;
+
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(roomId)) {
+      const room = await Room.findByIdAndDelete(roomId);
+      if (room) deleted = true;
     }
+
+    const mockDeleted = mockStore.deleteRoom(roomId);
+    if (mockDeleted) deleted = true;
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Room not found' });
+    }
+
+    res.json({ success: true, message: 'Room deleted successfully!' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

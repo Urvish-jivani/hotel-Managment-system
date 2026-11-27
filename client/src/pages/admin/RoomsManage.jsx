@@ -127,6 +127,7 @@ export default function RoomsManage() {
       try {
         const res = await api.delete(`/rooms/${id}`);
         if (res.data.success) {
+          setRooms(prev => prev.filter(r => r._id !== id));
           setMessage({ text: `Room #${roomNum} deleted!`, type: 'success' });
           fetchRooms();
           setTimeout(() => setMessage({ text: '', type: '' }), 4000);

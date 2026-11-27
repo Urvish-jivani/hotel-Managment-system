@@ -64,6 +64,7 @@ export default function BookingsManage() {
       try {
         const res = await api.delete(`/bookings/${id}`);
         if (res.data.success) {
+          setBookings(prev => prev.filter(b => b._id !== id));
           setMessage({ text: `Booking #${bookingNum} removed!`, type: 'success' });
           fetchBookingsAndBills();
           setTimeout(() => setMessage({ text: '', type: '' }), 4000);

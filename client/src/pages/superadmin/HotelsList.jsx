@@ -123,6 +123,7 @@ export default function HotelsList() {
       try {
         const res = await api.delete(`/hotels/${id}`);
         if (res.data.success) {
+          setHotels(prev => prev.filter(h => h._id !== id));
           setMessage({ text: `Hotel "${name}" deleted successfully!`, type: 'success' });
           fetchHotels();
           setTimeout(() => setMessage({ text: '', type: '' }), 4000);

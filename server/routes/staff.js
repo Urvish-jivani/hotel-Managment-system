@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Hotel = require('../models/Hotel');
@@ -95,30 +96,33 @@ router.get('/customers', protect, authorize('admin', 'superadmin'), async (req, 
 router.delete('/customers/:id', protect, authorize('admin', 'superadmin'), async (req, res) => {
   try {
     const customerId = req.params.id;
+    let customerName = '';
+    let deleted = false;
 
-    if (getIsConnected()) {
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(customerId)) {
       const customer = await User.findOne({ _id: customerId, role: 'customer' });
-      if (!customer) {
-        return res.status(404).json({ success: false, message: 'Customer account not found' });
+      if (customer) {
+        customerName = customer.name;
+        await User.findByIdAndDelete(customerId);
+        deleted = true;
       }
-
-      await User.findByIdAndDelete(customerId);
-      return res.json({
-        success: true,
-        message: `Customer account "${customer.name}" deleted successfully!`
-      });
-    } else {
-      const customer = mockStore.users.find(u => (u._id === customerId || String(u._id) === String(customerId)) && u.role === 'customer');
-      if (!customer) {
-        return res.status(404).json({ success: false, message: 'Customer account not found' });
-      }
-
-      mockStore.deleteUser(customerId);
-      return res.json({
-        success: true,
-        message: `Customer account "${customer.name}" deleted successfully!`
-      });
     }
+
+    const mockCustomer = mockStore.users.find(u => (u._id === customerId || String(u._id) === String(customerId)) && u.role === 'customer');
+    if (mockCustomer) {
+      customerName = customerName || mockCustomer.name;
+      mockStore.deleteUser(customerId);
+      deleted = true;
+    }
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Customer account not found' });
+    }
+
+    return res.json({
+      success: true,
+      message: `Customer account "${customerName || 'Customer'}" deleted successfully!`
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -145,41 +149,39 @@ router.get('/admins', protect, authorize('superadmin'), async (req, res) => {
 router.delete('/admins/:id', protect, authorize('superadmin'), async (req, res) => {
   try {
     const adminId = req.params.id;
+    let adminName = '';
+    let deleted = false;
 
-    if (getIsConnected()) {
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(adminId)) {
       const admin = await User.findOne({ _id: adminId, role: 'admin' });
-      if (!admin) {
-        return res.status(404).json({ success: false, message: 'Hotel administrator not found' });
+      if (admin) {
+        adminName = admin.name;
+        await Hotel.updateMany({ adminId: admin._id }, { $unset: { adminId: "" } });
+        await User.findByIdAndDelete(admin._id);
+        deleted = true;
       }
+    }
 
-      // Unassign this admin from any hotel
-      await Hotel.updateMany({ adminId: admin._id }, { $unset: { adminId: "" } });
-      await User.findByIdAndDelete(admin._id);
-
-      return res.json({
-        success: true,
-        message: `Hotel administrator "${admin.name}" deleted successfully!`
-      });
-    } else {
-      const admin = mockStore.users.find(u => (u._id === adminId || String(u._id) === String(adminId)) && u.role === 'admin');
-      if (!admin) {
-        return res.status(404).json({ success: false, message: 'Hotel administrator not found' });
-      }
-
-      // Unlink admin from mock hotels
+    const mockAdmin = mockStore.users.find(u => (u._id === adminId || String(u._id) === String(adminId)) && u.role === 'admin');
+    if (mockAdmin) {
+      adminName = adminName || mockAdmin.name;
       mockStore.hotels.forEach(h => {
         if (h.adminId === adminId || String(h.adminId) === String(adminId)) {
           h.adminId = null;
         }
       });
-
       mockStore.deleteUser(adminId);
-
-      return res.json({
-        success: true,
-        message: `Hotel administrator "${admin.name}" deleted successfully!`
-      });
+      deleted = true;
     }
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Hotel administrator not found' });
+    }
+
+    return res.json({
+      success: true,
+      message: `Hotel administrator "${adminName || 'Admin'}" deleted successfully!`
+    });
   } catch (error) {
     console.error('Delete admin error:', error);
     res.status(500).json({ success: false, message: error.message });
@@ -287,15 +289,22 @@ router.put('/:id', protect, authorize('admin', 'superadmin', 'staff'), async (re
 // @desc    Delete staff member (Admin / Super Admin)
 router.delete('/:id', protect, authorize('admin', 'superadmin'), async (req, res) => {
   try {
-    if (getIsConnected()) {
-      const staff = await User.findOneAndDelete({ _id: req.params.id, role: 'staff' });
-      if (!staff) return res.status(404).json({ success: false, message: 'Staff member not found' });
-      res.json({ success: true, message: 'Staff member removed successfully!' });
-    } else {
-      const removed = mockStore.deleteUser(req.params.id);
-      if (!removed) return res.status(404).json({ success: false, message: 'Staff member not found' });
-      res.json({ success: true, message: 'Staff member removed successfully!' });
+    const staffId = req.params.id;
+    let deleted = false;
+
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(staffId)) {
+      const staff = await User.findOneAndDelete({ _id: staffId, role: 'staff' });
+      if (staff) deleted = true;
     }
+
+    const mockRemoved = mockStore.deleteUser(staffId);
+    if (mockRemoved) deleted = true;
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Staff member not found' });
+    }
+
+    res.json({ success: true, message: 'Staff member removed successfully!' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

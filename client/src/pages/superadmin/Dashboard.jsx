@@ -65,6 +65,7 @@ export default function SuperAdminDashboard() {
     try {
       const res = await api.delete(`/staff/admins/${adminToDelete._id}`);
       if (res.data.success) {
+        setAdmins(prev => prev.filter(a => a._id !== adminToDelete._id));
         setMessage({ text: res.data.message || `Administrator "${adminToDelete.name}" deleted successfully!`, type: 'success' });
         setDeleteModalOpen(false);
         setAdminToDelete(null);

@@ -205,6 +205,7 @@ export default function StaffManage() {
       try {
         const res = await api.delete(`/staff/${id}`);
         if (res.data.success) {
+          setStaffList(prev => prev.filter(s => s._id !== id));
           setMessage({ text: `Staff "${name}" removed successfully`, type: 'success' });
           fetchStaff();
           setTimeout(() => setMessage({ text: '', type: '' }), 4000);
