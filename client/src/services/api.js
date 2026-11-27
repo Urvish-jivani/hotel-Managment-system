@@ -145,10 +145,13 @@ api.interceptors.response.use(
     }
 
     if (error.response && error.response.status === 401) {
-      // Clear token on auth error
-      if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
-        // localStorage.removeItem('hotel_auth_token');
-        // localStorage.removeItem('hotel_auth_user');
+      const msg = error.response.data?.message || '';
+      // If token is invalid or expired, clear it so next login/action gets a fresh token
+      if (msg.toLowerCase().includes('token') || msg.toLowerCase().includes('expired')) {
+        if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
+          localStorage.removeItem('hotel_auth_token');
+          localStorage.removeItem('hotel_auth_user');
+        }
       }
     }
     return Promise.reject(error);

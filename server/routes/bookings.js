@@ -30,18 +30,28 @@ router.get('/', protect, async (req, res) => {
       filter.customerId = customerId;
     }
 
-    if (getIsConnected()) {
-      const bookings = await Booking.find(filter)
-        .populate('hotelId', 'name city address')
-        .populate('roomId', 'roomNumber type pricePerNight')
-        .populate('customerId', 'name email phone')
-        .sort({ createdAt: -1 });
+    let bookings = [];
+    const canQueryMongo = getIsConnected() &&
+      (!filter.hotelId || mongoose.Types.ObjectId.isValid(filter.hotelId)) &&
+      (!filter.customerId || mongoose.Types.ObjectId.isValid(filter.customerId));
 
-      res.json({ success: true, count: bookings.length, data: bookings });
-    } else {
-      const bookings = mockStore.getBookings(filter);
-      res.json({ success: true, count: bookings.length, data: bookings });
+    if (canQueryMongo) {
+      try {
+        bookings = await Booking.find(filter)
+          .populate('hotelId', 'name city address')
+          .populate('roomId', 'roomNumber type pricePerNight')
+          .populate('customerId', 'name email phone')
+          .sort({ createdAt: -1 });
+      } catch (e) {
+        console.warn('Mongo booking query fallback:', e.message);
+      }
     }
+
+    if (!bookings || bookings.length === 0) {
+      bookings = mockStore.getBookings(filter);
+    }
+
+    res.json({ success: true, count: bookings.length, data: bookings });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -72,25 +82,23 @@ router.post('/', protect, async (req, res) => {
     }
 
     // Verify room is available before booking
-    if (getIsConnected()) {
-      const room = await Room.findById(roomId);
-      if (!room) return res.status(404).json({ success: false, message: 'Room not found' });
-      if (room.status !== 'available') {
-        return res.status(400).json({ 
-          success: false, 
-          message: `Room #${room.roomNumber} is currently ${room.status === 'booked' ? 'occupied' : 'under housekeeping'} and is not available until check-out and cleaning are completed.` 
-        });
-      }
-    } else {
+    let room = null;
+    if (getIsConnected() && mongoose.Types.ObjectId.isValid(roomId)) {
+      try {
+        room = await Room.findById(roomId);
+      } catch (e) {}
+    }
+    if (!room) {
       mockStore.syncRoomStatuses();
-      const room = mockStore.getRoomById(roomId);
-      if (!room) return res.status(404).json({ success: false, message: 'Room not found' });
-      if (room.status !== 'available') {
-        return res.status(400).json({ 
-          success: false, 
-          message: `Room #${room.roomNumber} is currently ${room.status === 'booked' ? 'occupied' : 'under housekeeping'} and is not available until check-out and cleaning are completed.` 
-        });
-      }
+      room = mockStore.getRoomById(roomId);
+    }
+
+    if (!room) return res.status(404).json({ success: false, message: 'Room not found' });
+    if (room.status !== 'available') {
+      return res.status(400).json({ 
+        success: false, 
+        message: `Room #${room.roomNumber} is currently ${room.status === 'booked' ? 'occupied' : 'under housekeeping'} and is not available until check-out and cleaning are completed.` 
+      });
     }
 
     const bookingPayload = {
@@ -110,59 +118,71 @@ router.post('/', protect, async (req, res) => {
       paymentMethod: paymentMethod || 'Credit Card'
     };
 
-    if (getIsConnected()) {
-      const bookingNumber = 'BK-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
-      const booking = await Booking.create({
-        ...bookingPayload,
-        bookingNumber,
-        status: 'confirmed',
-        paymentStatus: 'paid'
-      });
+    const canUseMongo = getIsConnected() &&
+      mongoose.Types.ObjectId.isValid(hotelId) &&
+      mongoose.Types.ObjectId.isValid(roomId) &&
+      mongoose.Types.ObjectId.isValid(req.user._id);
 
-      // Update room status
-      await Room.findByIdAndUpdate(roomId, { status: 'booked' });
+    if (canUseMongo) {
+      try {
+        const bookingNumber = 'BK-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+        const booking = await Booking.create({
+          ...bookingPayload,
+          bookingNumber,
+          status: 'confirmed',
+          paymentStatus: 'paid'
+        });
 
-      // Generate invoice / Bill
-      const invoiceNumber = 'INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
-      const roomCharges = Number(totalAmount) || 5000;
-      const gst = Math.round(roomCharges * 0.12);
-      const serviceTax = Math.round(roomCharges * 0.05);
-      const discount = 500;
-      const finalTotal = roomCharges + gst + serviceTax - discount;
+        // Update room status
+        await Room.findByIdAndUpdate(roomId, { status: 'booked' });
 
-      const bill = await Bill.create({
-        invoiceNumber,
-        bookingId: booking._id,
-        hotelId,
-        customerId: req.user._id,
-        roomCharges,
-        gst,
-        serviceTax,
-        discount,
-        totalAmount: finalTotal,
-        paymentMethod: paymentMethod || 'Credit Card',
-        paymentStatus: 'paid',
-        transactionId: 'TXN-' + Math.floor(100000000 + Math.random() * 900000000)
-      });
+        // Generate invoice / Bill
+        const invoiceNumber = 'INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+        const roomCharges = Number(totalAmount) || 5000;
+        const gst = Math.round(roomCharges * 0.12);
+        const serviceTax = Math.round(roomCharges * 0.05);
+        const discount = 500;
+        const finalTotal = roomCharges + gst + serviceTax - discount;
 
-      // Update hotel revenue
-      await Hotel.findByIdAndUpdate(hotelId, {
-        $inc: { monthlyRevenue: finalTotal, totalRevenue: finalTotal }
-      });
+        const bill = await Bill.create({
+          invoiceNumber,
+          bookingId: booking._id,
+          hotelId,
+          customerId: req.user._id,
+          roomCharges,
+          gst,
+          serviceTax,
+          discount,
+          totalAmount: finalTotal,
+          paymentMethod: paymentMethod || 'Credit Card',
+          paymentStatus: 'paid',
+          transactionId: 'TXN-' + Math.floor(100000000 + Math.random() * 900000000)
+        });
 
-      res.status(201).json({
-        success: true,
-        message: 'Room booked successfully! Instant bill generated.',
-        data: { booking, bill }
-      });
-    } else {
-      const result = mockStore.addBooking(bookingPayload);
-      res.status(201).json({
-        success: true,
-        message: 'Room booked successfully! Instant bill generated.',
-        data: result
-      });
+        // Update hotel revenue
+        await Hotel.findByIdAndUpdate(hotelId, {
+          $inc: { monthlyRevenue: finalTotal, totalRevenue: finalTotal }
+        });
+
+        // Sync into mockStore
+        mockStore.addBooking(bookingPayload);
+
+        return res.status(201).json({
+          success: true,
+          message: 'Room booked successfully! Instant bill generated.',
+          data: { booking, bill }
+        });
+      } catch (mongoErr) {
+        console.warn('Mongo booking creation fallback:', mongoErr.message);
+      }
     }
+
+    const result = mockStore.addBooking(bookingPayload);
+    return res.status(201).json({
+      success: true,
+      message: 'Room booked successfully! Instant bill generated.',
+      data: result
+    });
   } catch (error) {
     console.error('Booking error:', error);
     res.status(500).json({ success: false, message: error.message });

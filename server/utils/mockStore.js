@@ -394,6 +394,19 @@ class PersistentStore {
     const now = new Date();
     let changed = false;
 
+    // Check each room: if it has no active confirmed/checked_in booking, set status to available
+    this.rooms.forEach(room => {
+      const hasActiveStay = this.bookings.some(b => 
+        (b.roomId === room._id || String(b.roomId) === String(room._id)) &&
+        (b.status === 'confirmed' || b.status === 'checked_in') &&
+        now < new Date(b.checkOutDate)
+      );
+      if (!hasActiveStay && room.status === 'booked') {
+        room.status = 'available';
+        changed = true;
+      }
+    });
+
     this.bookings.forEach(b => {
       const room = this.rooms.find(r => r._id === b.roomId || String(r._id) === String(b.roomId));
       if (!room) return;
@@ -602,9 +615,13 @@ class PersistentStore {
   deleteBooking(id) {
     const idx = this.bookings.findIndex(b => b._id === id || String(b._id) === String(id));
     if (idx !== -1) {
-      const removed = this.bookings.splice(idx, 1);
+      const removed = this.bookings.splice(idx, 1)[0];
+      const room = this.rooms.find(r => r._id === removed.roomId || String(r._id) === String(removed.roomId));
+      if (room && room.status === 'booked') {
+        room.status = 'available';
+      }
       this.saveToDisk();
-      return removed[0];
+      return removed;
     }
     return null;
   }

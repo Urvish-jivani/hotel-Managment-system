@@ -137,7 +137,13 @@ export default function ExploreHotels() {
       }
     } catch (err) {
       setSubmitting(false);
-      alert(err.response?.data?.message || 'Booking failed');
+      const msg = err.response?.data?.message || 'Booking failed';
+      if (err.response?.status === 401) {
+        alert('Your login session has expired. Please log in again to book your room.');
+        window.location.href = '/login';
+      } else {
+        alert(msg);
+      }
     }
   };
 
