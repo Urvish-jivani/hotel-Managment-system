@@ -13,7 +13,8 @@ import {
   CheckSquare,
   ShieldCheck,
   Compass,
-  FileText
+  FileText,
+  UserCheck
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -32,6 +33,7 @@ export default function Sidebar() {
       { to: '/admin', label: 'Hotel Overview', icon: LayoutDashboard, end: true },
       { to: '/admin/rooms', label: 'Room Inventory', icon: BedDouble },
       { to: '/admin/bookings', label: 'Guest Bookings', icon: CalendarCheck },
+      { to: '/admin/customers', label: 'Customer Details', icon: UserCheck },
       { to: '/admin/staff', label: 'Staff Management', icon: Users },
       { to: '/admin/bills', label: 'Billing & Invoices', icon: Receipt },
       { to: '/admin/feedback', label: 'Customer Reviews', icon: Star },

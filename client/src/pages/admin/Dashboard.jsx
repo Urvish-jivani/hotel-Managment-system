@@ -14,7 +14,8 @@ import {
   Plus, 
   Sparkles,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  UserCheck
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -77,17 +78,24 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Link
             to="/admin/rooms"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Add Room</span>
           </Link>
           <Link
+            to="/admin/customers"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
+          >
+            <UserCheck className="w-4 h-4" />
+            <span>Customer Details</span>
+          </Link>
+          <Link
             to="/admin/staff"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
           >
             <Users className="w-4 h-4" />
             <span>Manage Staff</span>

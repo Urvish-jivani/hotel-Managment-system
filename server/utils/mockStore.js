@@ -482,6 +482,22 @@ class PersistentStore {
       });
   }
 
+  getCustomers() {
+    return this.users
+      .filter(u => u.role === 'customer')
+      .map(customer => {
+        const { password, ...safeCustomer } = customer;
+        const customerBookings = this.bookings.filter(b => b.customerId === customer._id || String(b.customerId) === String(customer._id));
+        const customerBills = this.bills.filter(b => b.customerId === customer._id || String(b.customerId) === String(customer._id));
+        const totalSpent = customerBills.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0);
+        return {
+          ...safeCustomer,
+          totalBookings: customerBookings.length,
+          totalSpent
+        };
+      });
+  }
+
   // --- Hotels ---
   getHotels() {
     return this.hotels.map(h => {

@@ -62,6 +62,53 @@ api.interceptors.response.use(
       };
     }
 
+    // Gracefully handle 404 on /staff/customers
+    if (error.response?.status === 404 && url.includes('/staff/customers')) {
+      const method = (error.config?.method || 'get').toLowerCase();
+      
+      const defaultCustomers = [
+        {
+          _id: 'user_1795798348954',
+          name: 'urvish jivani9988776655',
+          email: 'urvish@gmail.com',
+          role: 'customer',
+          phone: '9988776655',
+          address: 'surat',
+          dutyStatus: 'active',
+          totalBookings: 1,
+          totalSpent: 19390,
+          createdAt: '2026-11-27T16:52:28.954Z'
+        }
+      ];
+
+      const getStored = () => {
+        try {
+          const raw = localStorage.getItem('hotel_mock_customers');
+          return raw ? JSON.parse(raw) : defaultCustomers;
+        } catch (e) {
+          return defaultCustomers;
+        }
+      };
+
+      if (method === 'delete') {
+        const id = url.split('/').pop();
+        const current = getStored();
+        const updated = current.filter(c => c._id !== id && String(c._id) !== String(id));
+        localStorage.setItem('hotel_mock_customers', JSON.stringify(updated));
+        return {
+          status: 200,
+          data: { success: true, message: 'Customer deleted successfully!' }
+        };
+      }
+
+      // GET
+      const customers = getStored();
+      return {
+        status: 200,
+        data: { success: true, count: customers.length, data: customers }
+      };
+    }
+
     // Gracefully handle 404 on /auth/me by returning current user from localStorage
     if (error.response?.status === 404 && url.includes('/auth/me')) {
       const cached = localStorage.getItem('hotel_auth_user');

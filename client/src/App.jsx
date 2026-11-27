@@ -20,6 +20,7 @@ import Analytics from './pages/superadmin/Analytics';
 import AdminDashboard from './pages/admin/Dashboard';
 import RoomsManage from './pages/admin/RoomsManage';
 import StaffManage from './pages/admin/StaffManage';
+import CustomersManage from './pages/admin/CustomersManage';
 import BookingsManage from './pages/admin/BookingsManage';
 import BillsManage from './pages/admin/BillsManage';
 import FeedbacksList from './pages/admin/FeedbacksList';
@@ -102,6 +103,7 @@ export default function App() {
           >
             <Route index element={<AdminDashboard />} />
             <Route path="rooms" element={<RoomsManage />} />
+            <Route path="customers" element={<CustomersManage />} />
             <Route path="staff" element={<StaffManage />} />
             <Route path="bookings" element={<BookingsManage />} />
             <Route path="bills" element={<BillsManage />} />

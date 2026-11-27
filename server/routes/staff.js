@@ -59,6 +59,71 @@ router.get('/', protect, authorize('admin', 'superadmin', 'staff', 'customer'), 
   }
 });
 
+// @route   GET /api/staff/customers
+// @desc    Get all registered customer details with bookings stats (Admin & Super Admin)
+router.get('/customers', protect, authorize('admin', 'superadmin'), async (req, res) => {
+  try {
+    if (getIsConnected()) {
+      const customers = await User.find({ role: 'customer' }).select('-password').sort({ createdAt: -1 });
+      
+      const Booking = require('../models/Booking');
+      const Bill = require('../models/Bill');
+
+      const augmented = await Promise.all(customers.map(async (c) => {
+        const bookingCount = await Booking.countDocuments({ customerId: c._id });
+        const bills = await Bill.find({ customerId: c._id });
+        const totalSpent = bills.reduce((sum, b) => sum + (Number(b.totalAmount) || 0), 0);
+        return {
+          ...c.toObject(),
+          totalBookings: bookingCount,
+          totalSpent
+        };
+      }));
+
+      res.json({ success: true, count: augmented.length, data: augmented });
+    } else {
+      const customers = mockStore.getCustomers();
+      res.json({ success: true, count: customers.length, data: customers });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// @route   DELETE /api/staff/customers/:id
+// @desc    Delete a customer account (Admin & Super Admin)
+router.delete('/customers/:id', protect, authorize('admin', 'superadmin'), async (req, res) => {
+  try {
+    const customerId = req.params.id;
+
+    if (getIsConnected()) {
+      const customer = await User.findOne({ _id: customerId, role: 'customer' });
+      if (!customer) {
+        return res.status(404).json({ success: false, message: 'Customer account not found' });
+      }
+
+      await User.findByIdAndDelete(customerId);
+      return res.json({
+        success: true,
+        message: `Customer account "${customer.name}" deleted successfully!`
+      });
+    } else {
+      const customer = mockStore.users.find(u => (u._id === customerId || String(u._id) === String(customerId)) && u.role === 'customer');
+      if (!customer) {
+        return res.status(404).json({ success: false, message: 'Customer account not found' });
+      }
+
+      mockStore.deleteUser(customerId);
+      return res.json({
+        success: true,
+        message: `Customer account "${customer.name}" deleted successfully!`
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // @route   GET /api/staff/admins
 // @desc    Get all hotel administrators (for Super Admin panel)
 router.get('/admins', protect, authorize('superadmin'), async (req, res) => {
