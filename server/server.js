@@ -25,8 +25,8 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Health check
-app.get('/api/health', (req, res) => {
+// Health check endpoint (both /api/health and /health)
+app.get(['/api/health', '/health'], (req, res) => {
   res.json({
     status: 'online',
     timestamp: new Date(),
@@ -34,16 +34,24 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/hotels', hotelRoutes);
-app.use('/api/rooms', roomRoutes);
-app.use('/api/bookings', bookingRoutes);
-app.use('/api/bills', billRoutes);
-app.use('/api/staff', staffRoutes);
-app.use('/api/salaries', salaryRoutes);
-app.use('/api/feedback', feedbackRoutes);
-app.use('/api/stats', statsRoutes);
+// API Routes - mount with both /api prefix and root prefix
+// (Ensures routing works smoothly whether Vercel retains or strips the /api prefix)
+const apiRoutes = [
+  ['/auth', authRoutes],
+  ['/hotels', hotelRoutes],
+  ['/rooms', roomRoutes],
+  ['/bookings', bookingRoutes],
+  ['/bills', billRoutes],
+  ['/staff', staffRoutes],
+  ['/salaries', salaryRoutes],
+  ['/feedback', feedbackRoutes],
+  ['/stats', statsRoutes]
+];
+
+apiRoutes.forEach(([path, router]) => {
+  app.use(`/api${path}`, router);
+  app.use(path, router);
+});
 
 // 404 handler
 app.use('*', (req, res) => {
@@ -61,7 +69,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// Start server
+// Start server locally (only when executed directly, not when imported by Vercel serverless functions)
 const startServer = async () => {
   await connectDB();
   app.listen(PORT, () => {
@@ -69,6 +77,8 @@ const startServer = async () => {
   });
 };
 
-startServer();
+if (!process.env.VERCEL && require.main === module) {
+  startServer();
+}
 
 module.exports = app;
