@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 import { 
   Building2, 
   Lock, 
@@ -23,6 +24,26 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [demoAccounts, setDemoAccounts] = useState({
+    superadmin: { name: 'Alexander Sterling', email: 'superadmin@hotel.com', hotelName: 'Global Portfolio' },
+    admin: { name: 'meet patel', email: 'meetpatel@gmail.com', hotelName: 'Royal dine' },
+    staff: { name: 'prit shah', email: 'pritshah@gmail.com', hotelName: 'Royal dine', designation: 'Staff' },
+    customer: { name: 'urvish jivani9988776655', email: 'urvish@gmail.com' }
+  });
+
+  useEffect(() => {
+    const fetchDemoAccounts = async () => {
+      try {
+        const res = await api.get('/auth/demo-accounts');
+        if (res.data.success && res.data.data) {
+          setDemoAccounts(res.data.data);
+        }
+      } catch (err) {
+        console.error('Failed to load demo accounts:', err);
+      }
+    };
+    fetchDemoAccounts();
+  }, []);
 
   const redirectByRole = (role) => {
     if (role === 'superadmin') navigate('/superadmin');
@@ -49,7 +70,8 @@ export default function Login() {
   const handleDemo = async (role) => {
     setError('');
     setLoading(true);
-    const res = await quickDemoLogin(role);
+    const targetEmail = demoAccounts[role]?.email || role;
+    const res = await quickDemoLogin(targetEmail);
     setLoading(false);
     if (res.success) {
       redirectByRole(res.user.role);
@@ -135,59 +157,98 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Quick 1-Click Demo Login Panel Selector */}
+          {/* Quick 1-Click Demo Login Panel Selector (Shows first registered accounts) */}
           <div className="mt-6 pt-6 border-t border-slate-100">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-              <span>1-Click Test Demo Logins:</span>
+            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              <span className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+                <span>1-Click Test Demo Logins:</span>
+              </span>
+              <span className="text-[10px] lowercase text-slate-400 font-normal">Registered accounts</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              {/* 1. Super Admin */}
               <button
                 type="button"
                 onClick={() => handleDemo('superadmin')}
-                className="flex items-center gap-2 p-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-900 font-medium text-left transition-colors"
+                className="flex items-start gap-2.5 p-3 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-950 font-medium text-left transition-all hover:shadow-xs group"
               >
-                <ShieldAlert className="w-4 h-4 text-purple-600 flex-shrink-0" />
-                <div>
-                  <div className="font-bold text-[11px]">1. Super Admin</div>
-                  <div className="text-[10px] text-purple-600">All Hotels Data</div>
+                <ShieldAlert className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[11px] text-purple-900 flex items-center justify-between">
+                    <span>1. Super Admin</span>
+                    <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-purple-200 text-purple-800 font-bold">Global</span>
+                  </div>
+                  <div className="font-bold text-[11px] text-slate-900 truncate mt-0.5">
+                    {demoAccounts.superadmin?.name || 'Alexander Sterling'}
+                  </div>
+                  <div className="text-[10px] text-purple-700 truncate font-mono">
+                    {demoAccounts.superadmin?.email || 'superadmin@hotel.com'}
+                  </div>
                 </div>
               </button>
 
+              {/* 2. Hotel Admin */}
               <button
                 type="button"
                 onClick={() => handleDemo('admin')}
-                className="flex items-center gap-2 p-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 font-medium text-left transition-colors"
+                className="flex items-start gap-2.5 p-3 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-950 font-medium text-left transition-all hover:shadow-xs group"
               >
-                <Hotel className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                <div>
-                  <div className="font-bold text-[11px]">2. Hotel Admin</div>
-                  <div className="text-[10px] text-blue-600">Staff & Rooms</div>
+                <Hotel className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[11px] text-blue-900 flex items-center justify-between">
+                    <span>2. Hotel Admin</span>
+                    <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-blue-200 text-blue-800 font-bold">Manager</span>
+                  </div>
+                  <div className="font-bold text-[11px] text-slate-900 truncate mt-0.5">
+                    {demoAccounts.admin?.name || 'meet patel'}
+                  </div>
+                  <div className="text-[10px] text-blue-700 truncate font-medium">
+                    {demoAccounts.admin?.hotelName ? `${demoAccounts.admin.hotelName}` : (demoAccounts.admin?.email || 'meetpatel@gmail.com')}
+                  </div>
                 </div>
               </button>
 
+              {/* 3. Staff Panel */}
               <button
                 type="button"
                 onClick={() => handleDemo('staff')}
-                className="flex items-center gap-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium text-left transition-colors"
+                className="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-950 font-medium text-left transition-all hover:shadow-xs group"
               >
-                <Briefcase className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <div>
-                  <div className="font-bold text-[11px]">3. Staff Panel</div>
-                  <div className="text-[10px] text-emerald-600">Salary & Tasks</div>
+                <Briefcase className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[11px] text-emerald-900 flex items-center justify-between">
+                    <span>3. Staff Panel</span>
+                    <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-emerald-200 text-emerald-800 font-bold">Staff</span>
+                  </div>
+                  <div className="font-bold text-[11px] text-slate-900 truncate mt-0.5">
+                    {demoAccounts.staff?.name || 'prit shah'}
+                  </div>
+                  <div className="text-[10px] text-emerald-700 truncate font-medium">
+                    {demoAccounts.staff?.hotelName ? `${demoAccounts.staff.hotelName}` : (demoAccounts.staff?.email || 'pritshah@gmail.com')}
+                  </div>
                 </div>
               </button>
 
+              {/* 4. Customer */}
               <button
                 type="button"
                 onClick={() => handleDemo('customer')}
-                className="flex items-center gap-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 font-medium text-left transition-colors"
+                className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-amber-950 font-medium text-left transition-all hover:shadow-xs group"
               >
-                <UserCheck className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                <div>
-                  <div className="font-bold text-[11px]">4. Customer</div>
-                  <div className="text-[10px] text-amber-600">Book & Bills</div>
+                <UserCheck className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[11px] text-amber-900 flex items-center justify-between">
+                    <span>4. Customer</span>
+                    <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-amber-200 text-amber-800 font-bold">Guest</span>
+                  </div>
+                  <div className="font-bold text-[11px] text-slate-900 truncate mt-0.5">
+                    {demoAccounts.customer?.name || 'urvish jivani'}
+                  </div>
+                  <div className="text-[10px] text-amber-700 truncate font-mono">
+                    {demoAccounts.customer?.email || 'urvish@gmail.com'}
+                  </div>
                 </div>
               </button>
             </div>

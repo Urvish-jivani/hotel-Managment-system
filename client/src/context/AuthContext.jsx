@@ -70,20 +70,32 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('hotel_auth_user');
   };
 
-  // Quick 1-click demo login presets for seamless evaluation
-  const quickDemoLogin = async (role) => {
-    const presets = {
-      superadmin: { email: 'superadmin@hotel.com', password: 'admin123' },
-      admin: { email: 'admin@hotel.com', password: 'admin123' },
-      staff: { email: 'staff@hotel.com', password: 'admin123' },
-      customer: { email: 'customer@hotel.com', password: 'admin123' }
-    };
-
-    const target = presets[role];
-    if (target) {
-      return await login(target.email, target.password);
+  // Quick 1-click demo login presets using registered accounts
+  const quickDemoLogin = async (roleOrEmail) => {
+    // If an email address is provided directly
+    if (roleOrEmail && roleOrEmail.includes('@')) {
+      return await login(roleOrEmail, 'admin123');
     }
-    return { success: false, message: 'Invalid role' };
+
+    try {
+      const res = await api.get('/auth/demo-accounts');
+      if (res.data.success && res.data.data?.[roleOrEmail]) {
+        const targetEmail = res.data.data[roleOrEmail].email;
+        return await login(targetEmail, 'admin123');
+      }
+    } catch (e) {
+      console.warn('Could not fetch registered demo accounts:', e);
+    }
+
+    // Dynamic fallbacks
+    const fallbackPresets = {
+      superadmin: 'superadmin@hotel.com',
+      admin: 'meetpatel@gmail.com',
+      staff: 'pritshah@gmail.com',
+      customer: 'urvish@gmail.com'
+    };
+    const email = fallbackPresets[roleOrEmail] || `${roleOrEmail}@hotel.com`;
+    return await login(email, 'admin123');
   };
 
   const updateUserProfile = (updatedData) => {

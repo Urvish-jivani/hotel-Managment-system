@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 import { 
   Building2, 
   LogOut, 
@@ -42,6 +43,19 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [demoAccounts, setDemoAccounts] = useState(null);
+
+  useEffect(() => {
+    const fetchDemo = async () => {
+      try {
+        const res = await api.get('/auth/demo-accounts');
+        if (res.data.success) {
+          setDemoAccounts(res.data.data);
+        }
+      } catch (err) {}
+    };
+    fetchDemo();
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -49,7 +63,8 @@ export default function Navbar() {
   };
 
   const handleSwitchDemo = async (role) => {
-    await quickDemoLogin(role);
+    const targetEmail = demoAccounts?.[role]?.email || role;
+    await quickDemoLogin(targetEmail);
     setDemoOpen(false);
     if (role === 'superadmin') navigate('/superadmin');
     else if (role === 'admin') navigate('/admin');
@@ -107,49 +122,49 @@ export default function Navbar() {
               </button>
 
               {demoOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl bg-white shadow-xl ring-1 ring-black/5 divide-y divide-slate-100 py-1.5 z-50">
+                <div className="absolute right-0 mt-2 w-64 rounded-xl bg-white shadow-xl ring-1 ring-black/5 divide-y divide-slate-100 py-1.5 z-50">
                   <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Quick 1-Click Role Switch
+                    Registered 1-Click Role Switch
                   </div>
                   <button
                     onClick={() => handleSwitchDemo('superadmin')}
                     className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-purple-50 flex items-center justify-between"
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                      1. Super Admin Panel
+                    <span className="flex items-center gap-2 truncate">
+                      <span className="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
+                      <span className="truncate">1. {demoAccounts?.superadmin?.name || 'Super Admin'}</span>
                     </span>
-                    <span className="text-[10px] text-purple-600 font-semibold">Multi-Hotel</span>
+                    <span className="text-[10px] text-purple-600 font-semibold shrink-0">Global</span>
                   </button>
                   <button
                     onClick={() => handleSwitchDemo('admin')}
                     className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 flex items-center justify-between"
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                      2. Hotel Admin Panel
+                    <span className="flex items-center gap-2 truncate">
+                      <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                      <span className="truncate">2. {demoAccounts?.admin?.name || 'Hotel Admin'}</span>
                     </span>
-                    <span className="text-[10px] text-blue-600 font-semibold">Hotel Ops</span>
+                    <span className="text-[10px] text-blue-600 font-semibold shrink-0">Royal dine</span>
                   </button>
                   <button
                     onClick={() => handleSwitchDemo('staff')}
                     className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-emerald-50 flex items-center justify-between"
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                      3. Staff Panel
+                    <span className="flex items-center gap-2 truncate">
+                      <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                      <span className="truncate">3. {demoAccounts?.staff?.name || 'Staff Panel'}</span>
                     </span>
-                    <span className="text-[10px] text-emerald-600 font-semibold">Salary & Duty</span>
+                    <span className="text-[10px] text-emerald-600 font-semibold shrink-0">Staff</span>
                   </button>
                   <button
                     onClick={() => handleSwitchDemo('customer')}
                     className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-amber-50 flex items-center justify-between"
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-amber-600"></span>
-                      4. Customer Panel
+                    <span className="flex items-center gap-2 truncate">
+                      <span className="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
+                      <span className="truncate">4. {demoAccounts?.customer?.name || 'Customer'}</span>
                     </span>
-                    <span className="text-[10px] text-amber-600 font-semibold">Book & Bills</span>
+                    <span className="text-[10px] text-amber-600 font-semibold shrink-0">Guest</span>
                   </button>
                 </div>
               )}

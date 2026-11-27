@@ -321,4 +321,92 @@ router.put('/profile', protect, async (req, res) => {
   }
 });
 
+// @route   GET /api/auth/demo-accounts
+// @desc    Get the first registered accounts for all 4 panels for 1-click test demo login
+router.get('/demo-accounts', async (req, res) => {
+  try {
+    let accounts = {};
+    if (getIsConnected()) {
+      const [superadmin, admin, staff, customer] = await Promise.all([
+        User.findOne({ role: 'superadmin' }).populate('hotelId', 'name city'),
+        User.findOne({ role: 'admin' }).populate('hotelId', 'name city'),
+        User.findOne({ role: 'staff' }).populate('hotelId', 'name city'),
+        User.findOne({ role: 'customer' })
+      ]);
+
+      accounts = {
+        superadmin: superadmin ? {
+          name: superadmin.name,
+          email: superadmin.email,
+          role: 'superadmin',
+          hotelName: superadmin.hotelId?.name || 'All Hotels Global'
+        } : null,
+        admin: admin ? {
+          name: admin.name,
+          email: admin.email,
+          role: 'admin',
+          hotelName: admin.hotelId?.name || 'Hotel Property'
+        } : null,
+        staff: staff ? {
+          name: staff.name,
+          email: staff.email,
+          role: 'staff',
+          hotelName: staff.hotelId?.name || 'Hotel Property',
+          department: staff.department || 'Hospitality',
+          designation: staff.designation || 'Staff'
+        } : null,
+        customer: customer ? {
+          name: customer.name,
+          email: customer.email,
+          role: 'customer'
+        } : null
+      };
+    } else {
+      const users = mockStore.users;
+      const superadmin = users.find(u => u.role === 'superadmin');
+      const admin = users.find(u => u.role === 'admin');
+      const staff = users.find(u => u.role === 'staff');
+      const customer = users.find(u => u.role === 'customer');
+
+      const getHotelName = (hId) => {
+        if (!hId) return '';
+        const h = mockStore.hotels.find(x => x._id === hId || String(x._id) === String(hId));
+        return h ? h.name : '';
+      };
+
+      accounts = {
+        superadmin: superadmin ? {
+          name: superadmin.name,
+          email: superadmin.email,
+          role: 'superadmin',
+          hotelName: 'All Hotels Global'
+        } : null,
+        admin: admin ? {
+          name: admin.name,
+          email: admin.email,
+          role: 'admin',
+          hotelName: getHotelName(admin.hotelId) || 'Hotel Property'
+        } : null,
+        staff: staff ? {
+          name: staff.name,
+          email: staff.email,
+          role: 'staff',
+          hotelName: getHotelName(staff.hotelId) || 'Hotel Property',
+          department: staff.department || 'Hospitality',
+          designation: staff.designation || 'Staff'
+        } : null,
+        customer: customer ? {
+          name: customer.name,
+          email: customer.email,
+          role: 'customer'
+        } : null
+      };
+    }
+
+    res.json({ success: true, data: accounts });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;
