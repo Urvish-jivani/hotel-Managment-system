@@ -25,7 +25,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [demoAccounts, setDemoAccounts] = useState({
-    superadmin: { name: 'Alexander Sterling', email: 'superadmin@hotel.com', hotelName: 'Global Portfolio' },
+    superadmin: { name: 'Mr. Mehta', email: 'superadmin@hotel.com', hotelName: 'Global Portfolio' },
     admin: { name: 'meet patel', email: 'meetpatel@gmail.com', hotelName: 'Royal dine' },
     staff: { name: 'prit shah', email: 'pritshah@gmail.com', hotelName: 'Royal dine', designation: 'Staff' },
     customer: { name: 'urvish jivani9988776655', email: 'urvish@gmail.com' }
@@ -181,7 +181,7 @@ export default function Login() {
                     <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-purple-200 text-purple-800 font-bold">Global</span>
                   </div>
                   <div className="font-bold text-[11px] text-slate-900 truncate mt-0.5">
-                    {demoAccounts.superadmin?.name || 'Alexander Sterling'}
+                    {demoAccounts.superadmin?.name || 'Mr. Mehta'}
                   </div>
                   <div className="text-[10px] text-purple-700 truncate font-mono">
                     {demoAccounts.superadmin?.email || 'superadmin@hotel.com'}

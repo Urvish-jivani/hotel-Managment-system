@@ -128,7 +128,7 @@ const seedDB = async () => {
     const password = await bcrypt.hash('admin123', salt);
 
     const superAdmin = await User.create({
-      name: 'Alexander Sterling (Super Admin)',
+      name: 'Mr. Mehta (Super Admin)',
       email: 'superadmin@hotel.com',
       password,
       role: 'superadmin',

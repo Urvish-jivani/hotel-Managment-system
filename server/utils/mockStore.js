@@ -157,7 +157,7 @@ class PersistentStore {
     this.users = [
       {
         _id: 'user_superadmin',
-        name: 'Alexander Sterling (Super Admin)',
+        name: 'Mr. Mehta (Super Admin)',
         email: 'superadmin@hotel.com',
         password: defaultPasswordHash,
         role: 'superadmin',

@@ -132,7 +132,7 @@ export default function Navbar() {
                   >
                     <span className="flex items-center gap-2 truncate">
                       <span className="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
-                      <span className="truncate">1. {demoAccounts?.superadmin?.name || 'Super Admin'}</span>
+                      <span className="truncate">1. {demoAccounts?.superadmin?.name || 'Mr. Mehta'}</span>
                     </span>
                     <span className="text-[10px] text-purple-600 font-semibold shrink-0">Global</span>
                   </button>

@@ -30,7 +30,7 @@
   "users": [
     {
       "_id": "user_superadmin",
-      "name": "Alexander Sterling (Super Admin)",
+      "name": "Mr. Mehta (Super Admin)",
       "email": "superadmin@hotel.com",
       "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
       "role": "superadmin",
@@ -38,49 +38,6 @@
       "address": "HQ Headquarters, Executive Tower, Mumbai",
       "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
       "createdAt": "2024-01-01T00:00:00.000Z"
-    },
-    {
-      "_id": "user_staff_1",
-      "name": "Sunita Verma (Front Desk Lead)",
-      "email": "staff@hotel.com",
-      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
-      "role": "staff",
-      "hotelId": "hotel_101",
-      "phone": "+91 98765 43210",
-      "department": "Front Desk & Guest Services",
-      "designation": "Senior Front Desk Officer",
-      "salary": 45000,
-      "dutyStatus": "on_duty",
-      "address": "Sector 22, Rohini, New Delhi",
-      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
-      "createdAt": "2024-04-01T00:00:00.000Z"
-    },
-    {
-      "_id": "user_staff_2",
-      "name": "Amit Patel (Head of Housekeeping)",
-      "email": "staff.amit@hotel.com",
-      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
-      "role": "staff",
-      "hotelId": "hotel_101",
-      "phone": "+91 98765 43211",
-      "department": "Housekeeping",
-      "designation": "Supervisor",
-      "salary": 38000,
-      "dutyStatus": "on_duty",
-      "address": "Karol Bagh, New Delhi",
-      "avatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80",
-      "createdAt": "2024-04-10T00:00:00.000Z"
-    },
-    {
-      "_id": "user_customer_1",
-      "name": "Rohan Mehta (Valued Guest)",
-      "email": "customer@hotel.com",
-      "password": "$2a$10$GUqe6Fdgjgkm1Alk3zpYFuWG61f99PdCWGK.GdU1.qH/rgbWSWYfu",
-      "role": "customer",
-      "phone": "+91 99887 66554",
-      "address": "Bandra West, Mumbai",
-      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80",
-      "createdAt": "2024-05-01T00:00:00.000Z"
     },
     {
       "_id": "user_1795798348954",
@@ -147,46 +104,8 @@
       "createdAt": "2026-11-27T16:58:33.729Z"
     }
   ],
-  "bookings": [
-    {
-      "_id": "bk_1001",
-      "bookingNumber": "BK-2026-1001",
-      "hotelId": "hotel_101",
-      "roomId": "room_102",
-      "customerId": "user_customer_1",
-      "checkInDate": "2026-11-28T00:00:00.000Z",
-      "checkOutDate": "2026-12-01T00:00:00.000Z",
-      "totalNights": 3,
-      "guests": 2,
-      "guestName": "Rohan Mehta",
-      "guestEmail": "customer@hotel.com",
-      "guestPhone": "+91 99887 66554",
-      "specialRequests": "Late check-in around 8 PM.",
-      "pricePerNight": 12500,
-      "totalAmount": 37500,
-      "status": "checked_out",
-      "paymentStatus": "paid",
-      "createdAt": "2026-11-20T00:00:00.000Z"
-    }
-  ],
+  "bookings": [],
   "bills": [
-    {
-      "_id": "bill_1001",
-      "invoiceNumber": "INV-2026-1001",
-      "bookingId": "bk_1001",
-      "hotelId": "hotel_101",
-      "customerId": "user_customer_1",
-      "roomCharges": 37500,
-      "serviceTax": 1875,
-      "gst": 4500,
-      "discount": 2000,
-      "totalAmount": 41875,
-      "paymentMethod": "Credit Card",
-      "paymentStatus": "paid",
-      "transactionId": "TXN-984210928",
-      "paidAt": "2026-11-20T09:02:00.000Z",
-      "createdAt": "2026-11-20T09:02:00.000Z"
-    },
     {
       "_id": "bill_1795798745935",
       "invoiceNumber": "INV-2026-3029",
@@ -206,22 +125,6 @@
     }
   ],
   "salaries": [
-    {
-      "_id": "sal_1001",
-      "hotelId": "hotel_101",
-      "staffId": "user_staff_1",
-      "month": "November",
-      "year": 2026,
-      "baseSalary": 45000,
-      "bonus": 5000,
-      "deductions": 1200,
-      "netSalary": 48800,
-      "status": "paid",
-      "paymentDate": "2026-11-25T00:00:00.000Z",
-      "paymentMethod": "Bank Transfer",
-      "remarks": "Monthly salary credited",
-      "createdAt": "2026-11-25T00:00:00.000Z"
-    },
     {
       "_id": "sal_1795799095694",
       "baseSalary": 35000,
